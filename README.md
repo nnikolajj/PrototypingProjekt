@@ -6,18 +6,14 @@
 
 | Angabe | Inhalt |
 |---|---|
-| Projekttitel | Bragirium – Filme entdecken, Ähnliches finden, legal schauen |
-| Verfasser/in | _[OFFEN: Name, Klasse]_ |
+| Projekttitel | Bragirium |
+| Verfasser/in | Nikolaj Greger, VZb |
 | GitHub-Repository | https://github.com/nnikolajj/PrototypingProjekt |
 | Aktuelle App | _[OFFEN: noch nicht deployt]_ |
 | Getestete Version | _[OFFEN: Link; Commit/Tag der evaluierten Version]_ |
 | Testzugänge | _[OFFEN: Testkonten je Rolle (User, Friend, Admin) bzw. Bereitstellungsweg – Repository ist öffentlich, Passwörter daher nicht hier]_ |
-| Figma / Referenz-Mockup | _[OFFEN: Direkter Link]_ |
+| Figma / Referenz-Mockup | [Bragirium – Prototyping Übung 10 (Figma)](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
 | Weitere Artefakte [Optional] | [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues) · [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr) |
-
-> **Zugriff:** Stellt sicher, dass alle Dozierenden auf das Repository, die App und die verlinkten Artefakte zugreifen können.
-
-> **Testzugänge:** Verwendet eigens eingerichtete Testkonten mit unkritischen Daten. Bei einem öffentlichen Repository gebt ihr hier nur den vereinbarten Bereitstellungsweg an. Persönliche Passwörter, API-Schlüssel und andere Geheimnisse dürfen nicht im Repository stehen.
 
 <!-- Zentrale Projektlinks ausschliesslich in der Projektübersicht pflegen. Spezifische Nachweise wie Codestellen oder Testprotokolle direkt im jeweiligen Fachkapitel verlinken. -->
 
@@ -116,7 +112,7 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | _[OFFEN: Screenshot Anschauen]_ | **Anschauen:** Trailer-Player und Anbieter (Abo / Leihen / Kaufen) in der Schweiz. |
 
 - **Designentscheidungen:**
-  - **Dunkles «Glass»-Design mit blauem Akzent** (angelehnt an Apple): dunkler Hintergrund lässt die Poster wirken und ist abends angenehm; halbtransparente, unscharfe Flächen für Karten, Suche und Steuerelemente.
+  - **Dunkles «Glass»-Design mit blauem Akzent:** dunkler Hintergrund lässt die Poster wirken und ist abends angenehm; halbtransparente, unscharfe Flächen für Karten, Suche und Steuerelemente.
   - **Wenig Auswahl auf der Startseite:** nur 5 Filme in der «Heutigen Auswahl», damit man sich schnell entscheiden kann; Kacheln für alle, die gezielt stöbern wollen.
   - **Film-Map wie eine Landkarte:** Ziehen zum Verschieben, Zoomen mit +/−, Pinch oder Ctrl/⌘ + Mausrad; Abstand zur Mitte = Ähnlichkeit; Beschriftungen überlappen nicht. Auf der Film-Infoseite ist die Map aufklappbar, damit die Seite übersichtlich bleibt.
   - **Klares Feedback:** gesperrter «Anschauen»-Button mit Erklärung für die Rolle «User», Fehlermeldungen direkt bei den Formularfeldern, Bestätigungen nach dem Speichern.

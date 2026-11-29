@@ -8,6 +8,45 @@ Abhaken mit `[x]`.
 
 ---
 
+## 0. Offene Punkte aus der Dokumentation (`README.md`, Issue #10)
+
+Stellen in der README mit **[OFFEN]** oder dem Kommentar `prüfen`.
+
+**Hinweise aus der Vorlage (aus der README hierher verschoben):**
+- [ ] **Zugriff:** Alle Dozierenden müssen auf das Repository, die App und die verlinkten Artefakte (z.B. Figma) zugreifen können.
+- [ ] **Testzugänge:** Eigene Testkonten mit unkritischen Daten anlegen (je Rolle User, Friend, Admin). Weil das Repo öffentlich ist, in der README nur den Bereitstellungsweg angeben – keine Passwörter, API-Schlüssel oder andere Geheimnisse ins Repo.
+
+**Projektübersicht:**
+- [ ] Aktuelle App: Link nach dem Deployment eintragen
+- [ ] Getestete Version: Link + Commit/Tag der evaluierten Version
+- [ ] Testzugänge: Bereitstellungsweg eintragen
+
+**Kapitel 1–3:**
+- [ ] Kap. 1 Ausgangslage und Kap. 2 Lösungsidee in eigenen Worten überarbeiten (Annahme: zu viele Filme = Überforderung)
+- [ ] Kap. 3.1 Understand & Define: Zielgruppe, Recherche, (Proto-)Personas, Erkenntnisse
+- [ ] Kap. 3.2 Sketch: mehrere Skizzen-Varianten (z.B. in `docs/sketches/`) + Unterschiede
+- [ ] Kap. 3.3 Decide: gewählte Variante + Kriterien, End-to-End-Ablauf mit User Journey Map, Screenshots aus Figma
+- [ ] Kap. 3.4.2 Deployment: Plattform und Einrichtung beschreiben
+- [ ] Kap. 3.5 Validate: Ziele, Vorgehen, Stichprobe, Aufgaben, Kennzahlen, Nachweise, Resultate, abgeleitete Verbesserungen
+
+**Screenshots (brauchen Login):**
+- [ ] Profil
+- [ ] Admin-Seite (Rollen verwalten)
+- [ ] Gesperrter „Anschauen“-Button (Rolle User)
+- [ ] Anschauen-Seite (Trailer + Anbieter)
+- [ ] Issue- und PR-Liste auf GitHub (Nachweis für Kap. 4.2.2)
+
+**Kapitel 4–6:**
+- [ ] Kap. 4: prüfen, was schon in den Übungen ab SW 8 verlangt war – das zählt nicht als Erweiterung
+- [ ] Kap. 4: Streaming-Anbieter (Issue #13) ergänzen, sobald gemergt
+- [ ] Kap. 6.1: eigene Leistung prüfen, weitere KI-Tools ergänzen (z.B. ChatGPT?)
+- [ ] Kap. 6.3: eigene Reflexion schreiben (Nutzen, Grenzen, Risiken)
+- [ ] Kap. 7: Testskript und Rohdaten der Evaluation verlinken
+
+**Aufräumen:**
+- [ ] `src/routes/movies/*` und `src/lib/db.js` löschen (alte Scraping-Seite, Typfehler bei `npm run check`, urheberrechtlich heikel), danach `axios` und `cheerio` aus `package.json` entfernen
+- [ ] Ungenutztes CSS in `src/routes/+page.svelte` (`.slot-head`, `.prime`) entfernen
+
 ## 1. Login fertigstellen (Issue #1, Branch `issue1-createLogin`)
 
 - [x] Supabase-Datenbank: Tabelle `profiles`, Trigger, Bucket `avatars`, Zugriffsregeln
@@ -27,7 +66,7 @@ Abhaken mit `[x]`.
 - [ ] Übungen ab SW 8 auf Moodle durchgehen: Ist jede geforderte Kernfunktion / jedes Artefakt vorhanden?
 - [ ] **„Daten können erfasst und bearbeitet werden“** – aktuell: Profil (Name, Bild). Prüfen, ob das reicht, sonst z.B. Filmbewertungen / Watchlist als eigenes Issue
 - [ ] Altlasten aufräumen: `src/routes/movies/*` und `src/lib/db.js` (alte Scraping-Seite, hat einen Typfehler und ist urheberrechtlich heikel) → löschen
-- [ ] `README.md` ist noch die SvelteKit-Vorlage → kurz beschreiben (Was ist Bragirium, Setup mit `.env`, Link zur Online-Version)
+- [x] `README.md` nach Moodle-Vorlage angelegt (PR #20) – offene Punkte siehe Abschnitt 0
 
 ## 3. Deployment (Pflicht: online erreichbar)
 
@@ -59,7 +98,7 @@ Abhaken mit `[x]`.
 
 ## 7. Projektdokumentation (.md, Moodle-Vorlage verwenden!)
 
-- [ ] Vorlage von Moodle holen und ins Repo legen
+- [x] Vorlage von Moodle holen und ins Repo legen
 - [ ] Alle Phasen (Kapitel gemäss Vorlage) mit Artefakten
 - [ ] **Screenshots der fertigen App mit Beschreibungen**
 - [ ] **KI-Einsatz vollständig dokumentieren:** welche Tools (Claude Code, Supabase-/Browser-MCP …), wofür, was übernommen / geändert / selbst geprüft
