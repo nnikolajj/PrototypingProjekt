@@ -23,6 +23,8 @@ Ablauf: Issue → Branch → Plan → Umsetzung → Commit & Push → Pull Reque
 
 - Frag ob diese Aufgabe über github und branches gelöst werden sollte. Wenn ja mache mit den nächsten schritten weiter:
 
+- falls schon ein pull request offen ist oder der auftrag kam von einem pull request dinge zu verbessern, kannst du das folgende überspringen und auf den pull request branch pushen. Das folgende überspringen:
+
 - Jede Aufgabe gehört zu einem GitHub-Issue. Prüfe vor Änderungen mit `git fetch` und `git branch -a`, ob es zum Issue schon einen Branch gibt, und arbeite dort. Bist du bereits auf dem passenden Branch, bleibe dort.
 - Gibt es noch keinen Branch, erstelle ihn erst nach Zustimmung zum Plan, im Schema `<issue-nummer>-<kurze-beschreibung>` (zum Beispiel `15-agentsmd-anpassen`), so wie GitHub Branches aus Issues benennt. Kleinbuchstaben und Bindestriche. Ohne passendes Issue: nachfragen statt eine Nummer zu erfinden.
 - Arbeite nie direkt auf `master` oder `main`.

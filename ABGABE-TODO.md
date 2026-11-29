@@ -1,92 +1,110 @@
-# Bragirium – Was noch fehlt bis zur Abgabe
+# Bragirium – Abgabe-TODO
 
-Grundlage: *PT Projekt – Anforderungen und Bewertung* (ZHAW). Fristen und Abgabeweg stehen verbindlich auf **Moodle**.
-Abhaken mit `[x]`.
+Grundlage: *Anforderungen.pdf* (ZHAW). Fristen und Abgabeweg: **Moodle**. Abhaken mit `[x]`.
 
-> ⚠️ **Mindestanforderungen** – fehlt eine davon, kann das Projekt ungenügend sein, egal wie viele Punkte:
-> Mindestumfang gemäss Übungen erfüllt & dokumentiert · App online erreichbar · GitHub-Repo mit Code + Doku für Dozierende zugänglich · Evaluation durchgeführt & ausgewertet · Urheberrecht eingehalten · KI-Einsatz transparent dokumentiert
+## Überblick
+
+| # | Bereich | Pflicht? | Punkte | Stand |
+|---|---|---|---|---|
+| 1 | Deployment | ⚠️ Pflicht | – | ❌ offen |
+| 2 | Evaluation | ⚠️ Pflicht | 10 | ❌ offen |
+| 3 | Methodik & Artefakte | ⚠️ Pflicht | 15 | 🟡 Figma da, Rest offen |
+| 4 | Dokumentation (README) | ⚠️ Pflicht | 5 | 🟡 Entwurf in PR #20 |
+| 5 | Funktionen & Aufräumen | ⚠️ Pflicht | 15 | 🟡 fast fertig |
+| 6 | Video | ⚠️ Pflicht | (5) | ❌ offen |
+| 7 | Abgabe auf Moodle | ⚠️ Pflicht | – | ❌ offen |
+
+> ⚠️ **Mindestanforderungen:** Fehlt eine davon, kann das Projekt ungenügend sein, egal wie viele Punkte.
+> Mindestumfang erfüllt & dokumentiert · App online · Repo mit Code + Doku zugänglich · Evaluation durchgeführt & ausgewertet · Urheberrecht eingehalten · KI-Einsatz transparent dokumentiert
 
 ---
 
-## 1. Login fertigstellen (Issue #1, Branch `issue1-createLogin`)
-
-- [x] Supabase-Datenbank: Tabelle `profiles`, Trigger, Bucket `avatars`, Zugriffsregeln
-- [x] `.env`: Supabase-URL, Publishable Key, Turnstile Site Key
-- [x] Supabase: „Confirm email“ aus, Turnstile-Secret unter Attack Protection
-- [ ] **Selbst testen** auf `http://localhost:5173/login`:
-  - [ ] Registrieren (mit Profilbild) → landet auf `/profil`
-  - [ ] Abmelden → Anmelden mit Username + Passwort
-  - [ ] Falsches Passwort → Fehlermeldung
-  - [ ] Profil bearbeiten (Name ändern, neues Bild)
-  - [ ] Film → „Anschauen“ ohne Login → Login → zurück zum Player
-- [ ] Commit(s) mit sprechender Nachricht, z.B. `feat(auth): Login und Registrierung mit Supabase und Turnstile (#1)`
-- [ ] Pull Request `issue1-createLogin` → `master`, Issue #1 damit schliessen (`Closes #1` in der PR-Beschreibung)
-
-## 2. Mindestumfang gemäss Übungen (ab Semesterwoche 8)
-
-- [ ] Übungen ab SW 8 auf Moodle durchgehen: Ist jede geforderte Kernfunktion / jedes Artefakt vorhanden?
-- [ ] **„Daten können erfasst und bearbeitet werden“** – aktuell: Profil (Name, Bild). Prüfen, ob das reicht, sonst z.B. Filmbewertungen / Watchlist als eigenes Issue
-- [ ] Altlasten aufräumen: `src/routes/movies/*` und `src/lib/db.js` (alte Scraping-Seite, hat einen Typfehler und ist urheberrechtlich heikel) → löschen
-- [ ] `README.md` ist noch die SvelteKit-Vorlage → kurz beschreiben (Was ist Bragirium, Setup mit `.env`, Link zur Online-Version)
-
-## 3. Deployment (Pflicht: online erreichbar)
+## 1. Deployment
 
 - [ ] Plattform gemäss Übungen wählen (z.B. Vercel / Netlify)
-- [ ] Umgebungsvariablen dort eintragen: `TMDB_API_KEY`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`
-- [ ] Online-Domain im **Cloudflare-Turnstile-Widget** als erlaubte Domain eintragen
-- [ ] Online-Domain in **Supabase → Authentication → URL Configuration** (Site URL) eintragen
-- [ ] Online alles einmal durchklicken (Login, Film, Anschauen, Profil)
+- [ ] Umgebungsvariablen eintragen: `TMDB_API_KEY`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`
+- [ ] Online-Domain im Cloudflare-Turnstile-Widget erlauben
+- [ ] Online-Domain in Supabase → Authentication → URL Configuration eintragen
+- [ ] Online alles einmal durchklicken (Login, Film, Anschauen, Profil, Admin)
+- [ ] Für die Evaluation eine **feste Version** deployen (Commit/Tag merken)
 
-## 4. Methodik & Artefakte (Vorgehen, 15 P.)
+## 2. Evaluation
 
-- [ ] **Understand/Define:** Zielgruppe, Bedürfnisse, Ausgangslage, Ziele
-- [ ] **Sketch:** mehrere Lösungsvarianten skizziert + Unterschiede beschrieben (deine Handskizze ist eine davon)
-- [ ] **Decide:** gewählte Variante + Auswahlkriterien, Workflows, **Referenz-Mockup** (z.B. Figma)
-- [ ] **Prototype:** umgesetzt (siehe 1–3)
-- [ ] **Validate:** siehe 5.
+- [ ] Testplan gemäss Übungen: Ziele, Aufgaben/Szenarien, Testpersonen, Kennzahlen (Erfolgsquote, Zeit, Fehler)
+- [ ] Tests durchführen, Beobachtungen festhalten (Notizen, Screenshots – anonymisiert)
+- [ ] Auswerten und Verbesserungen ableiten (idealerweise einige umsetzen → zeigt Iteration)
+- [ ] Materialien ablegen, z.B. `docs/evaluation/` (Testskript, Protokolle, Auswertung)
 
-## 5. Evaluation (Pflicht, 10 P.)
+## 3. Methodik & Artefakte
 
-- [ ] Testplan gemäss Übungen (Aufgaben, Testpersonen, Kennzahlen wie Erfolgsquote / Zeit / Fehler)
-- [ ] Tests mit Nutzenden durchführen, Beobachtungen festhalten (Notizen, Screenshots)
-- [ ] Auswertung + abgeleitete Verbesserungen (idealerweise einige umsetzen → zeigt Iteration)
+- [ ] **Understand & Define:** Zielgruppe, Recherche, (Proto-)Personas, Erkenntnisse
+- [ ] **Sketch:** mehrere Skizzen-Varianten (z.B. `docs/sketches/`) + Unterschiede
+- [ ] **Decide:** gewählte Variante + Kriterien, End-to-End-Ablauf mit **User Journey Map**
+- [x] **Referenz-Mockup** in Figma erstellt
+- [ ] Figma für alle Dozierenden freigeben
 
-## 6. Rechtliches (Pflicht)
+## 4. Dokumentation (`README.md`, Issue #10, PR #20)
 
-- [x] TMDB-Hinweis im Footer
-- [x] Kein illegales Streaming – nur Trailer (YouTube-nocookie) und legale Anbieter (JustWatch-Daten via TMDB)
-- [ ] In der Doku kurz begründen, welche fremden Inhalte genutzt werden (TMDB-Bilder/Daten, YouTube-Trailer) und warum das erlaubt ist
+Offene Stellen sind in der README mit **[OFFEN]** markiert, Textentwürfe mit dem Kommentar `prüfen`.
 
-## 7. Projektdokumentation (.md, Moodle-Vorlage verwenden!)
+**Projektübersicht**
+- [x] Titel, Verfasser/in, Figma-Link
+- [ ] Aktuelle App (Link) und Getestete Version (Link + Commit/Tag)
+- [ ] Testzugänge: Testkonten je Rolle (User, Friend, Admin) anlegen. Repo ist öffentlich → in der README nur den Bereitstellungsweg nennen, **keine Passwörter oder Schlüssel**
+- [ ] Sicherstellen, dass alle Dozierenden auf Repo, App und Figma zugreifen können
 
-- [ ] Vorlage von Moodle holen und ins Repo legen
-- [ ] Alle Phasen (Kapitel gemäss Vorlage) mit Artefakten
-- [ ] **Screenshots der fertigen App mit Beschreibungen**
-- [ ] **KI-Einsatz vollständig dokumentieren:** welche Tools (Claude Code, Supabase-/Browser-MCP …), wofür, was übernommen / geändert / selbst geprüft
-- [ ] **Kapitel 4 – Erweiterungen**, jede exakt nach vorgegebenem Schema (Feldbezeichnungen + Reihenfolge!), mit erläutertem Screenshot und Codestellen. Kandidaten:
-  - [ ] Login/Registrierung mit Supabase + Bot-Schutz (Cloudflare Turnstile)
-  - [ ] Profilbilder-Upload (Supabase Storage)
-  - [ ] Interaktive Film-Map (eigene Force-Layout-Visualisierung)
-  - [ ] Legale Streaming-Anbieter + Trailer-Player
-  - [ ] KI-Agenten-Workflow in VS Code (MCP-Anbindung Supabase, Browser-Tests)
-  - [ ] Issue-Management + Branch pro Issue + sprechende Commits
+**Kapitel**
+- [ ] Kap. 1 + 2 in eigenen Worten überarbeiten (Annahme: zu viele Filme = Überforderung)
+- [ ] Kap. 3.1–3.3 aus Abschnitt 3 dieses TODOs füllen, inkl. Screenshots aus Figma
+- [x] Kap. 3.4 Prototype (Design, Technik)
+- [ ] Kap. 3.4.2 Deployment beschreiben
+- [ ] Kap. 3.5 Validate aus Abschnitt 2 dieses TODOs füllen
+- [x] Kap. 4 Erweiterungen nach Schema (Login, Profilbild, Map, Rollen, Tagesprogramm, KI-Workflow, Issue-Workflow)
+- [ ] Kap. 4: prüfen, was schon in den Übungen ab SW 8 verlangt war – das zählt nicht als Erweiterung
+- [ ] Kap. 4: Streaming von Filmen / Anbieter (Issue #13) ergänzen, sobald gemergt
+- [x] Kap. 5 Projektorganisation
+- [x] Kap. 6.1 + 6.2 KI-Deklaration (Entwurf)
+- [ ] Kap. 6.1 + 6.2 prüfen und anpassen (eigene Leistung, weitere KI-Tools?)
+- [ ] Kap. 6.3 eigene Reflexion schreiben
+- [x] Kap. 7 Quellen und Lizenzen (TMDB, JustWatch, YouTube, Supabase, Turnstile)
+- [ ] Kap. 7 Testskript und Rohdaten der Evaluation verlinken
 
-## 8. Projektorganisation (5 P.)
+**Screenshots**
+- [x] Startseite, Film-Infos, Login, Genres, Top 100, Suche, Neuste (`docs/screenshots/`)
+- [ ] Profil
+- [ ] Admin-Seite (Rollen verwalten)
+- [ ] Gesperrter „Anschauen“-Button (Rolle User)
+- [ ] Anschauen-Seite (Trailer + Anbieter)
+- [ ] Issue- und PR-Liste auf GitHub (Nachweis Kap. 4.2.2)
 
-- [ ] Für jedes weitere Feature: Issue → Branch → Commits → PR
-- [ ] Sprechende Commit-Nachrichten (keine „changes“-Commits mehr)
-- [ ] Artefakte sauber ablegen, z.B. Ordner `docs/` (Skizzen, Mockups, Evaluation)
+## 5. Funktionen & Aufräumen
 
-## 9. Video (Datei)
+**Umgesetzt (auf `master`)**
+- [x] Login/Registrierung mit Username + Passwort, Turnstile (#1)
+- [x] Heutige Auswahl (#4)
+- [x] Film-Map mit Suche (#3)
+- [x] Rollen User / Friend / Admin + Admin-Seite (#6)
+- [x] TMDB-Hinweis im Footer, nur Trailer + legale Anbieter (Urheberrecht)
 
-- [ ] Ca. 5 Min. (max. 10), **selbst gesprochen** (keine KI-Stimme), Hochdeutsch / Schweizerdeutsch / Englisch
-- [ ] Zeigt **alle Workflows** (Startseite, Suche, Genres, Top 100, Neuste, Film-Infos, Map, Registrieren/Login, Anschauen, Profil bearbeiten, Abmelden)
+**Noch offen**
+- [ ] Selbst durchtesten: Registrieren, Login, falsches Passwort, Profil bearbeiten, Rolle ändern als Admin, „Anschauen“ als User (gesperrt) und als Friend
+- [ ] Übungen ab SW 8 auf Moodle durchgehen: Ist jede geforderte Kernfunktion vorhanden?
+- [ ] „Daten erfassen und bearbeiten“: reicht Profil + Rollen? Sonst z.B. Bewertungen / Watchlist als Issue
+- [ ] Offene Issues: #5 Drei Kacheln, #7 Richtige Filmauswahl, #13 Streaming, #14 CSS auslagern, #17 Personensuche, #18 Top 100
+- [ ] `src/routes/movies/*` und `src/lib/db.js` löschen (alte Scraping-Seite, Typfehler, urheberrechtlich heikel), danach `axios` und `cheerio` entfernen
+- [ ] Ungenutztes CSS in `src/routes/+page.svelte` (`.slot-head`, `.prime`) entfernen
+- [ ] Weiterhin: jedes Feature als Issue → Branch → PR, sprechende Commits
+
+## 6. Video
+
+- [ ] Ca. 5 Min. (max. 10), **selbst gesprochen**, Hochdeutsch / Schweizerdeutsch / Englisch
+- [ ] Zeigt **alle Workflows:** Startseite, Suche, Genres, Top 100, Neuste, Film-Infos, Map, Registrieren/Login, Anschauen, Profil, Admin, Abmelden
 - [ ] Nur Funktionalität – **kein** Code, **kein** Vorgehen
 
-## 10. Abgabe (auf Moodle)
+## 7. Abgabe auf Moodle
 
-- [ ] Alles auf `master` gemergt und gepusht
-- [ ] Repo öffentlich **oder** privat mit Zugang für **alle** Dozierenden
-- [ ] Prüfen, dass keine Geheimnisse im Repo sind (`.env` wird ignoriert ✔)
-- [ ] GitHub-**URL** + **Zip** des Repos hochladen
+- [ ] Alles auf `master` gemergt
+- [x] Repo öffentlich
+- [ ] Keine Geheimnisse im Repo (`.env` ist ignoriert, trotzdem nochmals prüfen)
+- [ ] GitHub-**URL** + **Zip** hochladen
 - [ ] Video hochladen

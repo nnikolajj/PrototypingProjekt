@@ -1,21 +1,19 @@
-# Projektdokumentation - [Projekttitel]
+# Projektdokumentation - Bragirium
+
+<!-- Stand: Entwurf aus Issue #10. [OFFEN] = fehlt noch; Markierung "prüfen" = Textentwurf, noch in eigenen Worten überarbeiten. -->
 
 ## Projektübersicht & Zugänge
 
 | Angabe | Inhalt |
 |---|---|
-| Projekttitel | _[Titel]_ |
-| Verfasser/in | _[Name, Klasse]_ |
-| GitHub-Repository | _[Link]_ |
-| Aktuelle App | _[Link]_ |
-| Getestete Version | _[Link; Commit/Tag]_ |
-| Testzugänge | _[Testkonten je Rolle oder Bereitstellungsweg; andernfalls «Nicht erforderlich»]_ |
-| Figma / Referenz-Mockup | _[Direkter Link]_ |
-| Weitere Artefakte [Optional] | _[Links, z. B. User Journey Map oder Projektboard]_ |
-
-> **Zugriff:** Stellt sicher, dass alle Dozierenden auf das Repository, die App und die verlinkten Artefakte zugreifen können.
-
-> **Testzugänge:** Verwendet eigens eingerichtete Testkonten mit unkritischen Daten. Bei einem öffentlichen Repository gebt ihr hier nur den vereinbarten Bereitstellungsweg an. Persönliche Passwörter, API-Schlüssel und andere Geheimnisse dürfen nicht im Repository stehen.
+| Projekttitel | Bragirium |
+| Verfasser/in | Nikolaj Greger, VZb |
+| GitHub-Repository | https://github.com/nnikolajj/PrototypingProjekt |
+| Aktuelle App | _[OFFEN: noch nicht deployt]_ |
+| Getestete Version | _[OFFEN: Link; Commit/Tag der evaluierten Version]_ |
+| Testzugänge | _[OFFEN: Testkonten je Rolle (User, Friend, Admin) bzw. Bereitstellungsweg – Repository ist öffentlich, Passwörter daher nicht hier]_ |
+| Figma / Referenz-Mockup | [Bragirium – Prototyping Übung 10 (Figma)](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
+| Weitere Artefakte [Optional] | [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues) · [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr) |
 
 <!-- Zentrale Projektlinks ausschliesslich in der Projektübersicht pflegen. Spezifische Nachweise wie Codestellen oder Testprotokolle direkt im jeweiligen Fachkapitel verlinken. -->
 
@@ -38,136 +36,228 @@
 
 > **Hinweis:** Massgeblich sind die im **Unterricht** und auf **Moodle** kommunizierten Anforderungen.
 
-<!-- Diese Vorlage ist für eine README.md im Repository gedacht. -->
-
-<!-- WICHTIG: Reihenfolge, Nummerierung und Benennung der vorgegebenen Kapitel beibehalten. Als [Optional] gekennzeichnete Abschnitte dürfen entfallen, sofern in den Übungen nichts anderes verlangt wird. Ohne KI-Einsatz dürfen zudem die Unterkapitel 6.1–6.3 entfallen; die ausdrückliche Angabe dazu in Kap. 6 bleibt verpflichtend. Die in Kap. 4 vorgesehenen Einträge für einzelne Erweiterungen sind entsprechend zu ergänzen. -->
-
 ## 1. Ausgangslage
-Kurz beschreiben, welches Problem adressiert wird und welches Ergebnis angestrebt ist. Wem nützt die Lösung, wer ist beteiligt oder betroffen?
-- **Problem:** _[Das Problem ist identifiziert, verständlich beschrieben und optional mit Beispielen illustriert]_  
-- **Ziele:** _[stichwortartig oder einige Sätze]_  
-- **Primäre Zielgruppe:** _[kurz beschreiben]_  
-- **Weitere Stakeholder [Optional]:** _[z. B. Verwaltung, Geschäftsleitung]_  
-
+- **Problem:** Wer abends einen Film schauen möchte, verliert oft viel Zeit mit Suchen. Es gibt meistens eine zu grosse Auswahl was einem im Grunde nicht hilft einen richtigen Film zu suchen, weil vlt gibt es einen anderen der besser passt, und bei jedem Film gibt es ein kleines Problem. Ausserdem ist es schade dass es dann meistens doch nicht den Film hat den man schauen will.
+- **Ziele:**
+  - Schnell zu einem passenden Film kommen (Vorschläge statt endloses Scrollen).
+  - Verwandte Filme visuell entdecken («was ist ähnlich zu …?»).
+  - Sofern man zur Freundesgruppe oder Familie von mir gehört, soll man alle Filme streamen können
+  - Auf einen Blick sehen, wo ein Film in der Schweiz legal gestreamt, gemietet oder gekauft werden kann.
+  - Eine übersichtliche, ruhige Oberfläche, die auch abends auf dem Sofa angenehm zu bedienen ist.
+- **Primäre Zielgruppe:** Junge Erwachsene (z. B. Studierende), die regelmässig Filme schauen, mehrere oder wechselnde Streaming-Abos haben und sich Inspiration für den nächsten Filmabend wünschen. Familien da dort meistens jeder einen anderen Geschmack hat, und Freunde von mir
 
 ## 2. Lösungsidee
-Beschreibt die Lösungsidee.
-- **Kernfunktionalität:** _[Workflows kurz nennen und optional illustrieren]_  
-- **Annahmen [Optional]:** _[welche Hypothesen werden geprüft?]_
-- **Abgrenzung [Optional]:** _[Was gehört explizit nicht zum Umfang?]_
+Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live aus der TMDB-API, Benutzerkonten und Rollen werden in Supabase verwaltet.
+
+- **Kernfunktionalität:**
+  - **Startseite:** Suchfeld, «Heutige Auswahl» (täglich 5 bekannte Filme aus verschiedenen Genres, wie ein TV-Programm) und eine interaktive **Film-Map** rund um einen der Filme.
+  - **Stöbern:** Genres, Top 100 (bestbewertet), Neuste (aktuell im Kino), Volltextsuche.
+  - **Film-Infos:** Eckdaten, Beschreibung, Trailer, Besetzung, aufklappbare Film-Map und ähnliche Filme.
+  - **Anschauen:** Für Nutzer mit den richtigen Rollen soll man auch den Film anschauen können
+  - **Konto:** Registrieren und Anmelden mit Username + Passwort (mit Bot-Schutz), Profil bearbeiten (Name, Profilbild), Abmelden.
+  - **Admin:** Rollen anderer Nutzender über den Username vergeben.
+- **Annahmen:** Nutzende finden mit einer visuellen Map schneller einen passenden Film als mit einer reinen Liste; eine kleine, täglich wechselnde Auswahl wirkt weniger überfordernd als lange Listen.
+- **Abgrenzung:** Bragirium ist kein richtiger streaming Service der Filme allen anbieted. Bragirium zeigt auch keine Serien an.
 
 ## 3. Vorgehen & Artefakte
 Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse je Phase.
 
 ### 3.1 Understand & Define
-- **Zielgruppenverständnis:** _[Problemraumanalyse, Recherche, (Proto-)Personas]_
-- **Wesentliche Erkenntnisse:** _[Stichpunkte]_
+- **Zielgruppenverständnis:** _[OFFEN: Problemraumanalyse, Recherche, (Proto-)Personas aus den Übungen einfügen bzw. verlinken]_
+- **Wesentliche Erkenntnisse:** _[OFFEN]_
 
 ### 3.2 Sketch
-- **Variantenüberblick:** _[kurz]_
-- **Skizzen:** _[Mehrere Varianten; Unterschiede kurz dokumentieren.]_
+- **Variantenüberblick:** _[OFFEN]_
+- **Skizzen:** _[OFFEN: mehrere Varianten (u. a. eigene Handskizze) einfügen, z. B. unter `docs/sketches/`, und Unterschiede kurz beschreiben]_
 
 ### 3.3 Decide
-- **Gewählte Variante & Begründung:** _[Entscheidkriterien nennen]_  
-- **End-to-End-Ablauf:** _[Beschreibung inkl. User Journey Map]_  
-- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). _[Screenshots mit kurzen Beschreibungen]_
+- **Gewählte Variante & Begründung:** _[OFFEN: Entscheidkriterien nennen]_
+- **End-to-End-Ablauf:** _[OFFEN: Beschreibung inkl. User Journey Map]_
+- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). _[OFFEN: Screenshots mit kurzen Beschreibungen]_
 
 ### 3.4 Prototype
 
 #### 3.4.1. Entwurf (Design)
-Beschreibt die Gestaltung und Interaktion.
 > **Hinweis:** Hier wird der **Prototyp** beschrieben, nicht das **Mockup**.
-- **Informationsarchitektur:** _[z. B. Seiten/Navigation: Konzept, nicht die technische Umsetzung]_
-- **User Interface Design:** _[wichtige Screens: Screenshots mit kurzen Erläuterungen]_  
-- **Designentscheidungen:** _[zentrale Entscheidungen und Begründungen]_
+
+- **Informationsarchitektur:**
+  ```
+  Startseite (/)
+  ├── Suche (/suche?q=…)
+  ├── Genres (/genres) → Genre (/genres/[id])
+  ├── Top 100 (/top-100)
+  ├── Neuste (/neuste)
+  └── Film-Infos (/film/[id])
+      └── Anschauen (/film/[id]/anschauen)   nur Rolle Friend/Admin
+  Anmelden / Registrieren (/login)
+  Profil (/profil)                            nur angemeldet
+  Admin – Rollen verwalten (/admin)           nur Rolle Admin
+  ```
+  Die Kopfzeile führt immer zur Startseite (Logo) und zu Anmelden bzw. Profil. Unterseiten zeigen einen Breadcrumb-Pfad. Im Footer steht der TMDB-Hinweis.
+
+- **User Interface Design:**
+
+  | Screen | Beschreibung |
+  |---|---|
+  | ![Startseite](docs/screenshots/01-startseite.png) | **Startseite:** Grosses Suchfeld, «Heutige Auswahl» mit Datum und Genre je Film, rechts Kacheln zu Genres / Top 100 / Neuste, darunter die Film-Map mit schwebender Suche (oben links) und Zoom-Steuerung (oben rechts). |
+  | ![Film-Infos](docs/screenshots/03-film-infos.png) | **Film-Infos:** Poster, Infos (Datum, Dauer, Regie, Bewertung, Genres), Trailer und «Anschauen»-Button, Besetzung, aufklappbare Film-Map und «Das könnte dir auch gefallen». |
+  | ![Login](docs/screenshots/04-login.png) | **Anmelden / Registrieren:** Username und Passwort, Turnstile-Bot-Schutz, Wechsel zwischen Anmelden und Registrieren. |
+  | ![Genres](docs/screenshots/05-genres.png) | **Genres:** Übersicht aller Genres als Einstieg zum Stöbern. |
+  | ![Top 100](docs/screenshots/06-top-100.png) | **Top 100:** Die bestbewerteten Filme als Poster-Raster. |
+  | ![Suche](docs/screenshots/07-suche.png) | **Suche:** Trefferliste zur Eingabe (hier «batman»). |
+  | ![Neuste](docs/screenshots/08-neuste.png) | **Neuste:** Filme, die aktuell im Kino laufen. |
+  | _[OFFEN: Screenshot Profil]_ | **Profil:** Name und Profilbild ändern, Rolle als Badge, Abmelden; Admins sehen einen Link «Rollen verwalten». |
+  | _[OFFEN: Screenshot Admin]_ | **Admin:** Username eingeben, Rolle per Segmented Control wählen, Liste aller Nutzenden mit Rollen-Badge und «Ändern». |
+  | _[OFFEN: Screenshot Anschauen]_ | **Anschauen:** Trailer-Player und Anbieter (Abo / Leihen / Kaufen) in der Schweiz. |
+
+- **Designentscheidungen:**
+  - **Dunkles «Glass»-Design mit blauem Akzent:** dunkler Hintergrund lässt die Poster wirken und ist abends angenehm; halbtransparente, unscharfe Flächen für Karten, Suche und Steuerelemente.
+  - **Wenig Auswahl auf der Startseite:** nur 5 Filme in der «Heutigen Auswahl», damit man sich schnell entscheiden kann; Kacheln für alle, die gezielt stöbern wollen.
+  - **Film-Map wie eine Landkarte:** Ziehen zum Verschieben, Zoomen mit +/−, Pinch oder Ctrl/⌘ + Mausrad; Abstand zur Mitte = Ähnlichkeit; Beschriftungen überlappen nicht. Auf der Film-Infoseite ist die Map aufklappbar, damit die Seite übersichtlich bleibt.
+  - **Klares Feedback:** gesperrter «Anschauen»-Button mit Erklärung für die Rolle «User», Fehlermeldungen direkt bei den Formularfeldern, Bestätigungen nach dem Speichern.
 
 #### 3.4.2. Umsetzung (Technik)
-Fasst die technische Realisierung zusammen.
-- **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe). _[Verwendete Bibliotheken ergänzen, falls genutzt.]_
-- **Tooling:** _[IDE/Erweiterungen, lokale/Cloud-Tools; den Einsatz von KI beschreibt ihr im Kapitel **KI-Deklaration**]_  
-- **Vorgehen bei der Implementierung:** _[Wie wurde die Umsetzung schrittweise erarbeitet? Wie wurden Funktionen entwickelt, geprüft und überarbeitet? Bei KI-Unterstützung: Zusammenspiel zwischen eigener Arbeit und KI kurz beschreiben und für Details auf Kap. 6 verweisen.]_
-- **Struktur & Komponenten:** _[Seiten, Routen, State/Stores, wichtige Komponenten]_
-- **Daten & Schnittstellen:** _[Wie werden Daten gespeichert, verwaltet, abgerufen?]_
-- **Deployment:** Link siehe «Aktuelle App» in der [Projektübersicht](#projektübersicht--zugänge).
-- **Besondere Entscheidungen:** _[z. B. Trade-offs, Vereinfachungen]_  
+- **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe) mit Svelte 5 (Runes) und JavaScript mit JSDoc-Typen. Weitere Bibliotheken: `@supabase/ssr` und `@supabase/supabase-js` (Auth, Datenbank, Storage). Externe Dienste: TMDB-API (Filmdaten), Supabase (Postgres, Auth, Storage), Cloudflare Turnstile (Bot-Schutz), YouTube-nocookie (Trailer).
+- **Tooling:** Visual Studio Code, Git & GitHub (inkl. GitHub CLI `gh`), Node.js/npm, Vite, `svelte-check`, Supabase-Dashboard. Den Einsatz von KI beschreibt Kapitel [6](#6-ki-deklaration).
+- **Vorgehen bei der Implementierung:** Jede Funktion wurde als GitHub-Issue geplant und auf einem eigenen Branch umgesetzt (siehe [Kap. 5](#5-projektorganisation-optional)). Die Umsetzung erfolgte iterativ: Funktion bauen, im Browser ausprobieren, Feedback formulieren (z. B. Map «zu eng, Namen überlappen») und überarbeiten. Grosse Teile des Codes entstanden mit Claude Code als Agent; Anforderungen, Design-Feedback, Tests und Merge-Entscheide lagen bei mir (Details in [Kap. 6](#6-ki-deklaration)). Vor jedem Commit laufen `npm run check` und `npm run build`.
+- **Struktur & Komponenten:**
+  - `src/routes/` – Seiten nach der Informationsarchitektur oben; Daten werden serverseitig in `+page.server.js` geladen, Formulare über SvelteKit Form Actions verarbeitet.
+  - `src/routes/api/map/[id]` und `src/routes/api/suche` – JSON-Endpunkte für die Film-Map und die Map-Suche.
+  - `src/lib/server/tmdb.js` – alle TMDB-Aufrufe, Tagesprogramm, Film-Map, Caching.
+  - `src/lib/server/session.js` – Profil des eingeloggten Users, Rollen, Username-Login, Profilbild-Upload.
+  - `src/hooks.server.js` – erstellt pro Anfrage den Supabase-Client mit Session-Cookies.
+  - Komponenten in `src/lib/components/`: `MovieMap`, `MapSearch`, `MovieCard`, `MovieGrid`, `SearchBar`, `Turnstile`, `Avatar`, `AvatarPicker`, `PageHeader`, `Breadcrumb`, `Logo`.
+  - State: lokal mit Svelte-5-Runes (`$state`, `$derived`, `$effect`); keine globalen Stores nötig, der eingeloggte User kommt über `+layout.server.js`.
+- **Daten & Schnittstellen:**
+  - **Filmdaten:** werden nicht gespeichert, sondern serverseitig live von der TMDB-API geholt (Sprache `de-DE`, Region `CH`). Der API-Schlüssel liegt nur in `.env` auf dem Server.
+  - **Benutzerdaten:** Supabase-Postgres, Schema in [`supabase/schema.sql`](supabase/schema.sql): Tabelle `profiles` (Username, Name, Profilbild-URL, Rolle), Trigger `handle_new_user` legt beim Registrieren das Profil an. Row Level Security: Profile sind lesbar, bearbeiten darf jede Person nur das eigene, und nur die Spalten Name und Profilbild – die Rolle kann nur ein Admin über die Funktion `set_user_role` ändern.
+  - **Profilbilder:** Supabase Storage, Bucket `avatars`, jede Person nur im eigenen Ordner.
+  - **Erfassen und Bearbeiten von Daten:** Registrieren (Profil anlegen), Profil bearbeiten (Name, Bild), Rollen vergeben (Admin).
+- **Deployment:** Link siehe «Aktuelle App» in der [Projektübersicht](#projektübersicht--zugänge). _[OFFEN: Plattform, Umgebungsvariablen, Turnstile- und Supabase-Domain]_
+- **Besondere Entscheidungen:**
+  - **Login nur mit Username, ohne E-Mail:** Supabase braucht intern eine E-Mail, deshalb wird aus dem Username eine technische Adresse gebildet (`<username>@users.bragirium.app`, [`session.js`](src/lib/server/session.js#L14)). Vorteil: einfache Registrierung ohne E-Mail-Bestätigung. Nachteil: kein «Passwort vergessen» per Mail.
+  - **Caching statt eigener Datenbank für Filme:** Tagesprogramm wird pro Tag, Film-Maps eine Stunde im Server-Speicher gehalten (max. 100 Maps) – weniger TMDB-Aufrufe, schnellere Seiten.
+  - **Reproduzierbares Tagesprogramm:** Zufall mit festem Startwert (Datum in der Schweiz), damit alle am selben Tag dieselbe Auswahl sehen.
+  - **Rollen in der Datenbank abgesichert:** Die Prüfung passiert nicht nur in der Oberfläche, sondern auch serverseitig und in Postgres (RLS, Spaltenrechte, Security-Definer-Funktion).
 
 ### 3.5 Validate
 
 > **Hinweis:** Die Evaluation muss nachvollziehbar dokumentiert sein. Belegt die beschriebenen Beobachtungen und Resultate durch geeignete Nachweise und verlinkt diese im Feld «Nachweise». Die Materialien können im Repository abgelegt oder im Anhang aufgeführt werden. Personenbezogene Angaben sind zu anonymisieren.
 
 - **Getestete Version:** Separat deployt; Link und Commit/Tag siehe «Getestete Version» in der [Projektübersicht](#projektübersicht--zugänge).
-- **Ziele der Prüfung:** _[welche Fragen sollen beantwortet werden?]_  
-- **Vorgehen:** _[moderiert/unmoderiert; remote/on-site]_  
-- **Stichprobe:** _[Mit wem wurde getestet? Profil; Anzahl]_  
-- **Aufgaben/Szenarien:** _[Ausformulierte Testaufgaben]_  
-- **Kennzahlen & Beobachtungen:** _[z. B. Erfolgsquote, Zeitbedarf, qualitative Findings]_  
-- **Nachweise:** _[Verweise auf anonymisierte Testprotokolle, Beobachtungsnotizen, Auswertungstabellen oder andere geeignete Belege für die beschriebenen Beobachtungen und Resultate]_
-- **Zusammenfassung der Resultate:** _[Wichtigste Erkenntnisse; 2-4 Sätze]_  
-- **Abgeleitete Verbesserungen:** _[Anforderungen, die als nächstes umgesetzt werden sollten, priorisiert, kurz begründet. Umgesetzte Verbesserungen hier kurz beschreiben. Gehen sie über den Mindestumfang hinaus, zusätzlich nach dem Schema in Kap. 4 dokumentieren.]_
+- **Ziele der Prüfung:** _[OFFEN]_
+- **Vorgehen:** _[OFFEN]_
+- **Stichprobe:** _[OFFEN]_
+- **Aufgaben/Szenarien:** _[OFFEN]_
+- **Kennzahlen & Beobachtungen:** _[OFFEN]_
+- **Nachweise:** _[OFFEN]_
+- **Zusammenfassung der Resultate:** _[OFFEN]_
+- **Abgeleitete Verbesserungen:** _[OFFEN]_
 
 ## 4. Erweiterungen [Optional]
 Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erweiterung einem der beiden Unterkapitel zu und beschreibt sie einzeln.
 
-> **Hinweis zur Bewertung:** Nur dokumentierte Erweiterungen werden bewertet. Für nicht dokumentierte Erweiterungen oder Erweiterungen, deren Beschreibung bzw. Nachweise die folgenden Vorgaben nicht erfüllen, werden keine Punkte vergeben.
-
-> **Verbindliche Struktur:** Jede Erweiterung muss vollständig und exakt nach dem Schema des jeweiligen Unterkapitels beschrieben werden. Alle Felder sind mit unveränderten Bezeichnungen und in der vorgegebenen Reihenfolge auszufüllen. Wiederholt das Schema für jede weitere Erweiterung und nummeriert die Einträge fortlaufend (4.1.2, 4.1.3 bzw. 4.2.2, 4.2.3). Zusätzliche Erläuterungen innerhalb der Felder sind möglich.
-
-> **Erforderliche Nachweise:** Fügt zu jeder Erweiterung nach Möglichkeit mindestens einen aussagekräftigen Screenshot mit kurzer Erläuterung ein. Falls ein Screenshot nicht sinnvoll möglich ist, begründet dies kurz im Feld «Nachweise» und gebt einen anderen geeigneten Nachweis an. Bei Erweiterungen mit Code sind zusätzlich die relevanten Codestellen zu referenzieren, beispielsweise durch Links auf Dateien und die betreffenden Funktionen oder Zeilenbereiche.
+<!-- prüfen: Abgrenzung zum Mindestumfang mit den Übungen ab SW 8 abgleichen – was dort verlangt war, ist keine Erweiterung. -->
 
 ### 4.1 Software-Erweiterungen
-Hierzu gehören zusätzliche Funktionen und technische Verbesserungen am Prototyp.
 
-#### 4.1.1 [Titel der Erweiterung]
-- **Beschreibung & Nutzen:** _[Was wurde erweitert und welchen Mehrwert bietet es?]_
-- **Abgrenzung zum Mindestumfang:** _[Was geht konkret über die verbindlichen Anforderungen hinaus?]_
-- **Umsetzung:** _[Wie und wo wurde die Erweiterung umgesetzt?]_
-- **Nachweise:** _[Screenshot(s) mit Erläuterung; Referenzen auf die relevanten Codestellen; gegebenenfalls weitere Belege]_
-- **Bezug zur Evaluation:** _[Wurde die Erweiterung aus der Evaluation abgeleitet? Falls ja: auf die betreffende Beobachtung bzw. das Issue verweisen. Andernfalls: «Nein».]_
+#### 4.1.1 Login und Registrierung mit Supabase und Bot-Schutz
+- **Beschreibung & Nutzen:** Nutzende können sich mit Username und Passwort registrieren und anmelden. Ein unsichtbarer Cloudflare-Turnstile-Check schützt die Formulare vor Bots. Konten sind die Grundlage für Profile und Rollen.
+- **Abgrenzung zum Mindestumfang:** Echte Authentifizierung mit externem Dienst (Supabase Auth), serverseitige Sessions über Cookies und Captcha-Prüfung statt einer reinen Demo-Anmeldung.
+- **Umsetzung:** Form Actions `login` und `register` prüfen die Eingaben und rufen Supabase Auth mit dem Turnstile-Token auf; das Turnstile-Secret ist nur in Supabase hinterlegt. Ein Datenbank-Trigger legt das Profil an. Verständliche Fehlermeldungen pro Feld.
+- **Nachweise:** Screenshot [Login](docs/screenshots/04-login.png) (Formular mit Turnstile). Code: [`login/+page.server.js`](src/routes/login/+page.server.js#L24-L100) (Actions `login`, `register`), [`Turnstile.svelte`](src/lib/components/Turnstile.svelte), [`hooks.server.js`](src/hooks.server.js#L5), Trigger `handle_new_user` in [`schema.sql`](supabase/schema.sql#L27-L52).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.2 Profil mit Profilbild-Upload
+- **Beschreibung & Nutzen:** Im Profil lassen sich Anzeigename und Profilbild ändern; das Bild erscheint im Profil und in der Admin-Liste.
+- **Abgrenzung zum Mindestumfang:** Datei-Upload in einen Cloud-Speicher mit Prüfung von Dateityp und Grösse und Zugriffsregeln pro Person.
+- **Umsetzung:** Action `update` speichert den Namen in `profiles` und lädt das Bild (PNG, JPEG, WebP, GIF, max. 2 MB) in den Supabase-Storage-Bucket `avatars/<user-id>/`. Storage-Policies erlauben nur den eigenen Ordner.
+- **Nachweise:** _[OFFEN: Screenshot Profil]_. Code: [`profil/+page.server.js`](src/routes/profil/+page.server.js#L9-L33), [`session.js` – `avatarError`, `uploadAvatar`](src/lib/server/session.js#L40-L80), [`AvatarPicker.svelte`](src/lib/components/AvatarPicker.svelte), Storage-Policies in [`schema.sql`](supabase/schema.sql#L53-L81).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.3 Interaktive Film-Map mit Map-Suche
+- **Beschreibung & Nutzen:** Eine Landkarte verwandter Filme: in der Mitte ein Film, aussen in drei Ringen Empfehlungen und deren Empfehlungen. Man kann ziehen, zoomen, auf einen Film klicken (Map zentriert neu) und über eine schwebende Suche einen Film auf der Map anfliegen oder eine neue Map starten. So entdeckt man Ähnliches visuell statt in Listen.
+- **Abgrenzung zum Mindestumfang:** Eigene, von Grund auf gebaute Visualisierung (Layout-Algorithmus, Kamera mit Zoom/Pan/Pinch, Kollisionsvermeidung für Beschriftungen) ohne Grafikbibliothek, inklusive eigener API-Endpunkte und Caching.
+- **Umsetzung:** Server: `movieMap` baut das Netz aus TMDB-Empfehlungen (Ring 1: 10 Filme, Ring 2: je 4, Ring 3: je 3 von den 8 bekanntesten), mit Querverbindungen, 1 Stunde gecacht. Client: `MovieMap.svelte` berechnet ein radiales Layout mit Äste-Bildung, steuert die Kamera und blendet überlappende Beschriftungen aus. `MapSearch.svelte` sucht zuerst auf der Map, dann über `/api/suche` bei TMDB. Auf der Film-Infoseite wird die Map erst beim Aufklappen geladen.
+- **Nachweise:** Screenshot [Startseite](docs/screenshots/01-startseite.png) (Map mit Suche und Zoom-Steuerung) und [Film-Infos](docs/screenshots/03-film-infos.png) (aufklappbare Map). Code: [`tmdb.js` – `movieMap`, `buildMap`](src/lib/server/tmdb.js#L232-L303), [`MovieMap.svelte` – `computeLayout`](src/lib/components/MovieMap.svelte#L48), [Kamera und Gesten](src/lib/components/MovieMap.svelte#L152-L300), [`MapSearch.svelte`](src/lib/components/MapSearch.svelte), [`api/map/[id]/+server.js`](src/routes/api/map/[id]/+server.js), [`api/suche/+server.js`](src/routes/api/suche/+server.js). Issue/PR: [#3](https://github.com/nnikolajj/PrototypingProjekt/issues/3), [PR #12](https://github.com/nnikolajj/PrototypingProjekt/pull/12).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.4 Rollen (User, Friend, Admin) mit Admin-Seite
+- **Beschreibung & Nutzen:** Neue Konten haben die Rolle «User» und können stöbern; «Anschauen» ist für sie gesperrt (Button deaktiviert mit Erklärung). «Friend» darf Filme schauen. «Admin» darf zusätzlich auf `/admin` die Rolle anderer Nutzender über den Username setzen.
+- **Abgrenzung zum Mindestumfang:** Rollen- und Rechtekonzept, das auf drei Ebenen durchgesetzt wird: Oberfläche, SvelteKit-Server (Redirects / 403) und Datenbank (Spaltenrechte, Security-Definer-Funktion, keine Selbständerung).
+- **Umsetzung:** Spalte `role` mit Check-Constraint; Nutzende dürfen nur `name` und `avatar_url` ändern. `set_user_role` prüft Admin-Recht, gültige Rolle, existierenden Username und verbietet die eigene Rolle zu ändern. Die Seite `/admin` ruft die Funktion per RPC auf.
+- **Nachweise:** _[OFFEN: Screenshots Admin-Seite und gesperrter «Anschauen»-Button]_. Code: [`schema.sql` – Rollen](supabase/schema.sql#L83-L145), [`session.js` – `ROLES`, `canWatch`](src/lib/server/session.js#L34-L37), [`admin/+page.server.js`](src/routes/admin/+page.server.js), [`admin/+page.svelte`](src/routes/admin/+page.svelte), [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js), gesperrter Button in [`film/[id]/+page.svelte`](src/routes/film/[id]/+page.svelte#L100-L108). Issue: [#6](https://github.com/nnikolajj/PrototypingProjekt/issues/6).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.5 «Heutige Auswahl» als tägliches Programm
+- **Beschreibung & Nutzen:** Wie ein TV-Programm zeigt die Startseite jeden Tag 5 bekannte, gut bewertete Filme aus 5 verschiedenen Genres. Das erleichtert die Entscheidung und gibt einen Grund, täglich vorbeizuschauen.
+- **Abgrenzung zum Mindestumfang:** Eigener, reproduzierbarer Auswahl-Algorithmus statt einer festen oder rein zufälligen Liste.
+- **Umsetzung:** Aus dem Datum in der Schweiz wird ein Startwert für einen eigenen Zufallsgenerator berechnet; damit werden Genres gemischt (Fisher-Yates) und je ein Film aus den meistbewerteten Filmen (mind. 1500 Stimmen, Bewertung ≥ 6.8) gewählt, ohne Doppelte. Das Ergebnis wird pro Tag gecacht.
+- **Nachweise:** Screenshot [Startseite](docs/screenshots/01-startseite.png) (Bereich «Heutige Auswahl» mit Datum und Genres). Code: [`tmdb.js` – `todaysPicks`, `buildProgram`](src/lib/server/tmdb.js#L48-L152). Issue/PR: [#4](https://github.com/nnikolajj/PrototypingProjekt/issues/4), [PR #11](https://github.com/nnikolajj/PrototypingProjekt/pull/11).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.1.6 Streamen von Filmen
+- **Beschreibung & Nutzen:** Man kann, falls man die richtige Rolle besitzt, jegliche Filme anschauen.
+- **Abgrenzung zum Mindestumfang:** Film Datenbank mit gescrapten Links.
+- **Umsetzung:** Von einer Seite wurden die Links zu streams von Filmen gescraped. Das hat ein File ergeben von >5'000 Filmen mit ihrem Link zu Voe (Auf dieser Seite können Videos hochgeladen werden). Diese wurden dann auf die Datenbank geladen. Man kann diese jedoch nur anschauen wenn man die richtige Rolle hat, um illegales streaming zu vermeiden. So kann nicht jeder auf diese zugreifen. Bei "Legalen" Streams, wie beim Film Metropolis, kann jeder Benutzer den Film streamen
+- **Nachweise:** Im Video wird es gezeigt
 
 ### 4.2 Weitere Erweiterungen
-Hierzu gehören beispielsweise zusätzliche Methoden, Planungs- und Analyseartefakte, Verbesserungen der Projektorganisation oder Anpassungen eines KI-Agenten-Workflows.
 
-#### 4.2.1 [Titel der Erweiterung]
-- **Beschreibung & Nutzen:** _[Was wurde zusätzlich erarbeitet oder verbessert und welchen Mehrwert bietet es?]_
-- **Abgrenzung zum Mindestumfang:** _[Was geht konkret über die verbindlichen Anforderungen hinaus?]_
-- **Umsetzung:** _[Wie wurde vorgegangen und was ist das Ergebnis?]_
-- **Nachweise:** _[Screenshot(s) mit Erläuterung; Links auf Artefakte, Konfigurationen oder andere Ergebnisse; bei Code zusätzlich Referenzen auf die relevanten Codestellen]_
-- **Bezug zur Evaluation:** _[Wurde die Erweiterung aus der Evaluation abgeleitet? Falls ja: auf die betreffende Beobachtung bzw. das Issue verweisen. Andernfalls: «Nein».]_
+#### 4.2.1 KI-Agenten-Workflow mit Projektregeln und MCP-Anbindung
+- **Beschreibung & Nutzen:** Der KI-Agent (Claude Code) arbeitet nach versionierten Projektregeln: zuerst Plan, dann Zustimmung, dann Umsetzung auf einem Issue-Branch, Prüfungen, Commit, Pull Request – Mergen nur durch mich. Über MCP-Anbindungen kann der Agent die Datenbank prüfen und die App im Browser testen. Das macht die KI-Arbeit nachvollziehbar und kontrollierbar.
+- **Abgrenzung zum Mindestumfang:** Eigene Agent-Konfiguration als Kontextdatei im Repository, festgelegter Planungsmodus und Tool-Anbindungen statt freiem Chat mit der KI.
+- **Umsetzung:** [`CLAUDE.md`](CLAUDE.md) bindet [`Agents.md`](Agents.md) ein, die Claude Code bei jeder Sitzung automatisch liest. `Agents.md` enthält Grundregeln (Änderungen begrenzen, Doku nachführen, keine Geheimnisse), den Planungsmodus und den Branch-/Commit-/PR-Ablauf. Angebunden: Supabase-MCP (Schema, SQL, Sicherheits-Hinweise), Browser-Tools (App testen, Screenshots), GitHub CLI (Issues, PRs).
+- **Nachweise:** Screenshot nicht sinnvoll, da es sich um Konfiguration handelt; Belege: [`Agents.md`](Agents.md), [`CLAUDE.md`](CLAUDE.md), [Issue #15](https://github.com/nnikolajj/PrototypingProjekt/issues/15) mit [PR #16](https://github.com/nnikolajj/PrototypingProjekt/pull/16) (vom Agenten erstellt und von mir gemergt).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.2.2 Issue-Management mit Branch und Pull Request pro Issue
+- **Beschreibung & Nutzen:** Jede Funktion ist ein GitHub-Issue, wird auf einem eigenen Branch umgesetzt und per Pull Request nach Review in `master` gemergt. So ist jede Änderung einer Anforderung zuordenbar.
+- **Abgrenzung zum Mindestumfang:** Strukturierter Ablauf Issue → Branch → PR → Review statt direkter Commits auf `master`; seit Issue #15 einheitliche Commit-Nachrichten (`typ(bereich): Beschreibung (#issue)`).
+- **Umsetzung:** Branches nach GitHub-Schema `<issue-nummer>-<beschreibung>` (z. B. `3-design-changes-bei-der-map`), PR-Beschreibung mit `Closes #…`. Regeln festgehalten in [`Agents.md`](Agents.md).
+- **Nachweise:** _[OFFEN: Screenshot der Issue- und PR-Liste]_. Links: [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue), [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr).
+- **Bezug zur Evaluation:** Nein.
 
 ## 5. Projektorganisation [Optional]
 
-> **Hinweis:** Verbesserungen der Projektorganisation, für die Erweiterungspunkte beansprucht werden, müssen nach dem Schema in Kap. 4.2 dokumentiert werden. Verweist dort bei Bedarf auf die Beschreibung in diesem Kapitel, um Wiederholungen zu vermeiden.
-
-Beispiele:
-- **Repository & Struktur:** Repository-Link siehe [Projektübersicht](#projektübersicht--zugänge). _[Kurze Strukturübersicht]_
-- **Issue-Management:** _[Vorgehen kurz beschreiben]_  
-- **Commit-Praxis:** _[z. B. sprechende Commits]_
+- **Repository & Struktur:** Repository-Link siehe [Projektübersicht](#projektübersicht--zugänge).
+  ```
+  src/routes/        Seiten und API-Endpunkte (SvelteKit-Routing)
+  src/lib/components Wiederverwendbare UI-Komponenten
+  src/lib/server/    Serverlogik (TMDB, Session/Rollen)
+  supabase/          Datenbankschema (SQL)
+  docs/screenshots/  Screenshots für diese Dokumentation
+  Agents.md, CLAUDE.md  Regeln für KI-Agenten
+  ```
+- **Issue-Management:** Funktionen und Fehler als GitHub-Issues (z. B. #1 Login, #3 Map, #4 Heutige Auswahl, #6 Rollen, #10 Dokumentation); ein Branch pro Issue, Abschluss per Pull Request. Details siehe [4.2.2](#422-issue-management-mit-branch-und-pull-request-pro-issue).
+- **Commit-Praxis:** Ab Issue #15 Commit-Nachrichten im Stil `typ(bereich): Beschreibung (#issue)`, z. B. `docs(agents): Planungsmodus und PR-Ablauf für Agents (#15)`. Frühere Commits sind kürzer formuliert (z. B. «adds searchbar to the map»).
 
 ## 6. KI-Deklaration
 Die folgende Deklaration ist verpflichtend und beschreibt den Einsatz von KI im Projekt.
 
-> **Hinweis:** Dokumentiert den KI-Einsatz im gesamten Projekt, einschliesslich der Implementierung und eines allfälligen Einsatzes von KI-Agenten (Agentic Coding). Beschreibt die tatsächlich praktizierte Arbeitsweise. Falls keine KI eingesetzt wurde, gebt dies ausdrücklich an; die Unterkapitel 6.1–6.3 können dann entfallen.
-
 ### 6.1 KI-Tools
-- **Eingesetzte Tools**: _[z. B. Copilot, ChatGPT, Claude, lokale Modelle; Version/Variante wenn bekannt]_
-- **Zweck & Umfang**: _[wie, wofür und in welchem Ausmass wurde KI eingesetzt (z. B. Textentwürfe, Codevorschläge, Tests, Refactoring); welche Teile stammen (ganz/teilweise) aus KI-Unterstützung?]_
-- **Eigene Leistung (Abgrenzung):** _[was ist eigenständig erarbeitet/überarbeitet worden?]_
+- **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) in der Claude-Desktop-App als Coding-Agent, mit Supabase-MCP, integriertem Browser und GitHub CLI. GitHub Copilot (Schullizenz) für Code-Reviews. _[OFFEN/prüfen: weitere Tools, z. B. ChatGPT]_
+- **Zweck & Umfang**: Der Grossteil des Codes wurde von Claude Code nach meinen Vorgaben geschrieben bzw. überarbeitet: Login/Registrierung, Datenbankschema und Rollen, Film-Map und Map-Suche, Tagesprogramm, Admin-Seite. Zudem: Fehlersuche, Prüfung der Supabase-Sicherheitseinstellungen, Screenshots und ein erster Entwurf dieser Dokumentation (Kap. 2–6).
+- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung von Supabase, Turnstile und GitHub; eigene Anpassungen am Code (z. B. Heutige Auswahl, Map-Abstände); Testen im Browser; Review und Merge aller Pull Requests; Überarbeitung dieser Dokumentation. _[OFFEN: Artefakte aus Understand/Sketch/Decide, Mockup und Evaluation – eigenständig erarbeitet]_
 
 ### 6.2 Vorgehen mit KI
-- **Arbeitsablauf & Aufgabenverteilung:** _[Wie wurde mit KI gearbeitet? Welche Aufgaben wurden selbst übernommen, welche an KI übertragen? Bei Agentic Coding: Welche Handlungsspielräume hatten die Agenten und wann wurde eingegriffen?]_
-- **Prompt-Vorgehen & Kontext:** _[Wie wurden Aufgaben formuliert und relevante Informationen bereitgestellt? Grundlegende Vorgehensweise beschreiben; konkrete Prompts höchstens als Beispiele aufführen.]_
-- **Konfiguration & Werkzeuge:** _[Falls verwendet: projektspezifische Agenten-Anweisungen, Konfigurationen, Kontextdateien und Tool-Anbindungen beschreiben und im Repository referenzieren. Andernfalls: «Keine».]_
-- **Prüfung & Überarbeitung:** _[Wie wurden KI-Ergebnisse auf Korrektheit, Qualität und Urheberrecht/Quellen geprüft? Wie wurden Fehler erkannt und Ergebnisse überarbeitet?]_
+- **Arbeitsablauf & Aufgabenverteilung:** Ich formuliere die Aufgabe (meist ein GitHub-Issue) im Chat. Der Agent liest die betroffenen Dateien, legt einen Plan vor und setzt ihn erst nach meiner Zustimmung um. Er arbeitet auf dem Issue-Branch, führt `npm run check` und `npm run build` aus, committet, pusht und öffnet einen Pull Request. Mergen mache nur ich. Eingegriffen habe ich z. B., als der Agent einen falschen Branch erstellt hatte (Wechsel auf den bestehenden Issue-Branch) und bei Design-Details (Map-Abstände, Position der Suche).
+- **Prompt-Vorgehen & Kontext:** Kurze Aufgaben in eigenen Worten, oft mit Screenshot des aktuellen Stands und konkretem Feedback (Beispiel: «die Namen der Filme sind übereinander und die Gravitation ist zu stark»). Kontext kommt aus dem Repository, den Issues und den Projektregeln in `Agents.md`.
+- **Konfiguration & Werkzeuge:** [`CLAUDE.md`](CLAUDE.md) → [`Agents.md`](Agents.md) (Arbeitsregeln, Planungsmodus, Git-Ablauf, Dokumentationspflicht). Tool-Anbindungen: Supabase-MCP, Browser-Tools, GitHub CLI. Geheimnisse liegen nur in der lokalen `.env` (nicht im Repository). Details siehe [4.2.1](#421-ki-agenten-workflow-mit-projektregeln-und-mcp-anbindung).
+- **Prüfung & Überarbeitung:** Typprüfung (`npm run check`) und Build vor jedem Commit; Ausprobieren im Browser; Sicherheits-Hinweise von Supabase geprüft (z. B. dass niemand die eigene Rolle ändern kann); Review der Pull Requests auf GitHub. Fehler, die dabei auffielen (z. B. Registrierung schlug wegen einer Supabase-Einstellung fehl), wurden gemeldet und korrigiert. Urheberrecht: nur Daten und Bilder von TMDB mit Quellenhinweis, Trailer über YouTube-Einbettung, keine kopierten Inhalte (siehe [Anhang](#7-anhang-optional)).
 
 ### 6.3 Reflexion
-_[Nutzen, Grenzen, Risiken/Qualitätssicherung, ...]_
+_[OFFEN: eigene Reflexion – Nutzen, Grenzen, Risiken/Qualitätssicherung. Diese Einschätzung sollte von dir selbst stammen.]_
 
 ## 7. Anhang [Optional]
 
-> **Hinweis zu Quellen und Urheberrecht:** Bei Verwendung fremder Inhalte (z. B. Code, Texte, Bilder, Icons, Vorlagen oder Modelle) sind die Quellen und die geltenden Lizenzen bzw. Nutzungsbedingungen anzugeben und einzuhalten. Diese Angaben sind verpflichtend, auch wenn der Anhang weggelassen wird. Sie können alternativ an den betreffenden Stellen der Dokumentation oder in einer verlinkten Quellenübersicht im Repository stehen. Erforderliche Hinweise direkt im Code oder bei verwendeten Inhalten bleiben zusätzlich bestehen.
+> **Hinweis zu Quellen und Urheberrecht:** Bei Verwendung fremder Inhalte (z. B. Code, Texte, Bilder, Icons, Vorlagen oder Modelle) sind die Quellen und die geltenden Lizenzen bzw. Nutzungsbedingungen anzugeben und einzuhalten.
 
-Beispiele:
-- **Quellen:** _[verwendete fremde Inhalte; Quelle/Link; Lizenz bzw. Nutzungsbedingungen]_
-- **Testskript & Materialien:** _[Link/Datei]_  
-- **Rohdaten/Auswertung:** _[Link/Datei]_  
-
+- **Quellen:**
+  - **Filmdaten, Poster, Bilder:** [The Movie Database (TMDB)](https://www.themoviedb.org) über die TMDB-API; [Nutzungsbedingungen](https://www.themoviedb.org/api-terms-of-use). Im Footer jeder Seite steht «Filmdaten von TMDB · Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.»
+  - **Streaming-Anbieter:** Daten von [JustWatch](https://www.justwatch.com) über TMDB; Quellenhinweis auf der Anschauen-Seite.
+  - **Trailer:** YouTube-Einbettung über `youtube-nocookie.com` (Videos bleiben bei YouTube, es wird nichts kopiert).
+  - **Dienste:** [Supabase](https://supabase.com) (Auth, Datenbank, Storage), [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/).
+  - **Bibliotheken:** SvelteKit / Svelte (MIT), `@supabase/supabase-js` und `@supabase/ssr` (MIT).
+- **Testskript & Materialien:** _[OFFEN]_
+- **Rohdaten/Auswertung:** _[OFFEN]_
