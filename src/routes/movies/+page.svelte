@@ -6,9 +6,9 @@
 <h3>{data.url}</h3>
 
 
-<iframe id="film_main" data-src="https://voe.sx/e/tttij3lj1xlc" scrolling="no" frameborder="0" allowfullscreen="" class="lazy-loaded" src="https://voe.sx/e/tttij3lj1xlc"></iframe>
+<!--<iframe id="film_main" data-src="https://voe.sx/e/tttij3lj1xlc" scrolling="no" frameborder="0" allowfullscreen="" class="lazy-loaded" src="https://voe.sx/e/tttij3lj1xlc"></iframe>
 
-<!--
+
 <iframe class="provider-frame__iframe" data-provider-frame-iframe=""
         src="https://filmo.to/n/teOoMLLucod3HVENK8yJ870adUsoxXoy" scrolling="no" frameborder="0" width="100%"
         height="100%" referrerpolicy="no-referrer" allowfullscreen="" webkitallowfullscreen=""

@@ -205,6 +205,7 @@ export async function movie(id) {
 
 	return {
 		...slim(m),
+		originalTitle: m.original_title,
 		tagline: m.tagline,
 		overview: m.overview,
 		runtime: m.runtime,
