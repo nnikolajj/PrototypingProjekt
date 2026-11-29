@@ -14,6 +14,7 @@
 	const groups = $derived(
 		p
 			? [
+					{ label: 'Gratis', items: p.free },
 					{ label: 'Im Abo', items: p.flatrate },
 					{ label: 'Leihen', items: p.rent },
 					{ label: 'Kaufen', items: p.buy }

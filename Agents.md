@@ -6,7 +6,7 @@
 - Halte Änderungen auf die Aufgabe beschränkt. Ändere keine sachfremden Dateien oder bereits vorhandene Änderungen anderer Personen.
 - Bewahre bestehendes Verhalten, außer die Aufgabe verlangt ausdrücklich eine Änderung.
 - Ergänze oder aktualisiere direkt betroffene Dokumentation.
-- Aktualisiere nach Änderungen am Code die Projektdokumentation in `README.md`. Prüfe dafür `VORLAGE_README (1).md` und `Anforderungen.pdf`, welche Inhalte und Nachweise zur Änderung gehören und wie sie dokumentiert werden müssen. Ergänze die passenden README-Kapitel, beachte dabei die vorgegebene Struktur und Pflichtangaben und beschreibe nur tatsächlich umgesetztes Verhalten.
+- Aktualisiere nach Änderungen am Code die Projektdokumentation in `README.md`. Frage aber zuerst noch ob die Dokumentation nachgebessert werden muss und was du hinzufügen willst. Prüfe dafür `VORLAGE_README (1).md` und `Anforderungen.pdf`, welche Inhalte und Nachweise zur Änderung gehören und wie sie dokumentiert werden müssen. Ergänze die passenden README-Kapitel, beachte dabei die vorgegebene Struktur und Pflichtangaben und beschreibe nur tatsächlich umgesetztes Verhalten.
 - Führe passende Prüfungen aus und behebe durch deine Änderungen verursachte Fehler. Für dieses Projekt sind `npm run check` und `npm run build` verfügbar.
 - Erfinde keine Anforderungen oder Issue-Nummern. Melde Einschränkungen und fehlgeschlagene Prüfungen klar.
 - Lege keine Zugangsdaten, Tokens oder sonstige Geheimnisse in Dateien, Commits oder Logs ab.
