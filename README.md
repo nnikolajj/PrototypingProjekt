@@ -37,15 +37,14 @@
 > **Hinweis:** Massgeblich sind die im **Unterricht** und auf **Moodle** kommunizierten Anforderungen.
 
 ## 1. Ausgangslage
-<!-- prüfen: Entwurf, bitte in eigenen Worten anpassen und mit den Ergebnissen aus Understand & Define abgleichen -->
-- **Problem:** Wer abends einen Film schauen möchte, verliert oft viel Zeit mit Suchen: Streaming-Dienste zeigen nur ihr eigenes Angebot, Empfehlungen sind undurchsichtig, und es ist mühsam herauszufinden, wo ein bestimmter Film legal verfügbar ist. Beispiel: Man hat «Inception» gemocht und sucht etwas Ähnliches – dafür muss man heute mehrere Seiten und Apps durchsuchen.
+- **Problem:** Wer abends einen Film schauen möchte, verliert oft viel Zeit mit Suchen. Es gibt meistens eine zu grosse Auswahl was einem im Grunde nicht hilft einen richtigen Film zu suchen, weil vlt gibt es einen anderen der besser passt, und bei jedem Film gibt es ein kleines Problem. Ausserdem ist es schade dass es dann meistens doch nicht den Film hat den man schauen will.
 - **Ziele:**
   - Schnell zu einem passenden Film kommen (Vorschläge statt endloses Scrollen).
   - Verwandte Filme visuell entdecken («was ist ähnlich zu …?»).
+  - Sofern man zur Freundesgruppe oder Familie von mir gehört, soll man alle Filme streamen können
   - Auf einen Blick sehen, wo ein Film in der Schweiz legal gestreamt, gemietet oder gekauft werden kann.
   - Eine übersichtliche, ruhige Oberfläche, die auch abends auf dem Sofa angenehm zu bedienen ist.
-- **Primäre Zielgruppe:** Junge Erwachsene (z. B. Studierende), die regelmässig Filme schauen, mehrere oder wechselnde Streaming-Abos haben und sich Inspiration für den nächsten Filmabend wünschen.
-- **Weitere Stakeholder [Optional]:** Freundeskreis, mit dem Filme gemeinsam geschaut werden (Rolle «Friend» in der App); Datenanbieter TMDB (Nutzungsbedingungen).
+- **Primäre Zielgruppe:** Junge Erwachsene (z. B. Studierende), die regelmässig Filme schauen, mehrere oder wechselnde Streaming-Abos haben und sich Inspiration für den nächsten Filmabend wünschen. Familien da dort meistens jeder einen anderen Geschmack hat, und Freunde von mir
 
 ## 2. Lösungsidee
 Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live aus der TMDB-API, Benutzerkonten und Rollen werden in Supabase verwaltet.
@@ -54,11 +53,11 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   - **Startseite:** Suchfeld, «Heutige Auswahl» (täglich 5 bekannte Filme aus verschiedenen Genres, wie ein TV-Programm) und eine interaktive **Film-Map** rund um einen der Filme.
   - **Stöbern:** Genres, Top 100 (bestbewertet), Neuste (aktuell im Kino), Volltextsuche.
   - **Film-Infos:** Eckdaten, Beschreibung, Trailer, Besetzung, aufklappbare Film-Map und ähnliche Filme.
-  - **Anschauen:** Trailer-Player und legale Anbieter in der Schweiz (Abo, Leihen, Kaufen). Nur für angemeldete Nutzende mit Rolle «Friend» oder «Admin».
+  - **Anschauen:** Für Nutzer mit den richtigen Rollen soll man auch den Film anschauen können
   - **Konto:** Registrieren und Anmelden mit Username + Passwort (mit Bot-Schutz), Profil bearbeiten (Name, Profilbild), Abmelden.
   - **Admin:** Rollen anderer Nutzender über den Username vergeben.
-- **Annahmen [Optional]:** <!-- prüfen --> Nutzende finden mit einer visuellen Map schneller einen passenden Film als mit einer reinen Liste; eine kleine, täglich wechselnde Auswahl wirkt weniger überfordernd als lange Listen.
-- **Abgrenzung [Optional]:** Bragirium streamt selbst keine Filme. «Anschauen» zeigt den Trailer (YouTube) und verlinkt auf legale Anbieter. Eigene Filmdatenbank, Bewertungen durch Nutzende und Watchlists gehören (noch) nicht zum Umfang.
+- **Annahmen:** Nutzende finden mit einer visuellen Map schneller einen passenden Film als mit einer reinen Liste; eine kleine, täglich wechselnde Auswahl wirkt weniger überfordernd als lange Listen.
+- **Abgrenzung:** Bragirium ist kein richtiger streaming Service der Filme allen anbieted. Bragirium zeigt auch keine Serien an.
 
 ## 3. Vorgehen & Artefakte
 Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse je Phase.
@@ -197,6 +196,12 @@ Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erwe
 - **Nachweise:** Screenshot [Startseite](docs/screenshots/01-startseite.png) (Bereich «Heutige Auswahl» mit Datum und Genres). Code: [`tmdb.js` – `todaysPicks`, `buildProgram`](src/lib/server/tmdb.js#L48-L152). Issue/PR: [#4](https://github.com/nnikolajj/PrototypingProjekt/issues/4), [PR #11](https://github.com/nnikolajj/PrototypingProjekt/pull/11).
 - **Bezug zur Evaluation:** Nein.
 
+#### 4.1.6 Streamen von Filmen
+- **Beschreibung & Nutzen:** Man kann, falls man die richtige Rolle besitzt, jegliche Filme anschauen.
+- **Abgrenzung zum Mindestumfang:** Film Datenbank mit gescrapten Links.
+- **Umsetzung:** Von einer Seite wurden die Links zu streams von Filmen gescraped. Das hat ein File ergeben von >5'000 Filmen mit ihrem Link zu Voe (Auf dieser Seite können Videos hochgeladen werden). Diese wurden dann auf die Datenbank geladen. Man kann diese jedoch nur anschauen wenn man die richtige Rolle hat, um illegales streaming zu vermeiden. So kann nicht jeder auf diese zugreifen. Bei "Legalen" Streams, wie beim Film Metropolis, kann jeder Benutzer den Film streamen
+- **Nachweise:** Im Video wird es gezeigt
+
 ### 4.2 Weitere Erweiterungen
 
 #### 4.2.1 KI-Agenten-Workflow mit Projektregeln und MCP-Anbindung
@@ -233,7 +238,7 @@ Die folgende Deklaration ist verpflichtend und beschreibt den Einsatz von KI im 
 ### 6.1 KI-Tools
 - **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) in der Claude-Desktop-App als Coding-Agent, mit Supabase-MCP, integriertem Browser und GitHub CLI. GitHub Copilot (Schullizenz) für Code-Reviews. _[OFFEN/prüfen: weitere Tools, z. B. ChatGPT]_
 - **Zweck & Umfang**: Der Grossteil des Codes wurde von Claude Code nach meinen Vorgaben geschrieben bzw. überarbeitet: Login/Registrierung, Datenbankschema und Rollen, Film-Map und Map-Suche, Tagesprogramm, Admin-Seite. Zudem: Fehlersuche, Prüfung der Supabase-Sicherheitseinstellungen, Screenshots und ein erster Entwurf dieser Dokumentation (Kap. 2–6).
-- **Eigene Leistung (Abgrenzung):** <!-- prüfen --> Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung von Supabase, Turnstile und GitHub; eigene Anpassungen am Code (z. B. Heutige Auswahl, Map-Abstände); Testen im Browser; Review und Merge aller Pull Requests; Überarbeitung dieser Dokumentation. _[OFFEN: Artefakte aus Understand/Sketch/Decide, Mockup und Evaluation – eigenständig erarbeitet]_
+- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung von Supabase, Turnstile und GitHub; eigene Anpassungen am Code (z. B. Heutige Auswahl, Map-Abstände); Testen im Browser; Review und Merge aller Pull Requests; Überarbeitung dieser Dokumentation. _[OFFEN: Artefakte aus Understand/Sketch/Decide, Mockup und Evaluation – eigenständig erarbeitet]_
 
 ### 6.2 Vorgehen mit KI
 - **Arbeitsablauf & Aufgabenverteilung:** Ich formuliere die Aufgabe (meist ein GitHub-Issue) im Chat. Der Agent liest die betroffenen Dateien, legt einen Plan vor und setzt ihn erst nach meiner Zustimmung um. Er arbeitet auf dem Issue-Branch, führt `npm run check` und `npm run build` aus, committet, pusht und öffnet einen Pull Request. Mergen mache nur ich. Eingegriffen habe ich z. B., als der Agent einen falschen Branch erstellt hatte (Wechsel auf den bestehenden Issue-Branch) und bei Design-Details (Map-Abstände, Position der Suche).
