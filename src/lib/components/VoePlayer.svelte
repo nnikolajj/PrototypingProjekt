@@ -4,22 +4,19 @@
   let { src } = $props();
   let video;
 
-$effect(() => {
-  if (!src) return;
-  let hls;
-  if (Hls.isSupported()) {
-    hls = new Hls();
-    hls.on(Hls.Events.ERROR, (_, d) =>
-      console.error('HLS:', d.type, d.details, d.response?.code, d.url));
-    hls.on(Hls.Events.MANIFEST_PARSED, (_, d) =>
-      console.log('Qualitäten:', d.levels.map((l) => `${l.width}x${l.height}`)));
-    hls.loadSource(src);
-    hls.attachMedia(video);
-  } else {
-    video.src = src;
-  }
-  return () => hls?.destroy();
-});
+  $effect(() => {
+    if (!src) return;
+    const proxied = `/api/hls?u=${encodeURIComponent(src)}`;
+    let hls;
+    if (Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(proxied);
+      hls.attachMedia(video);
+    } else {
+      video.src = proxied;
+    }
+    return () => hls?.destroy();
+  });
 </script>
 
 <video bind:this={video} controls style="width:100%"></video>
