@@ -153,6 +153,12 @@ alter table public."Filme" add column if not exists id bigint generated always a
 revoke all on public."Filme" from anon, authenticated;
 grant select (id, titel, detail) on public."Filme" to authenticated;
 
+alter table public."Filme" enable row level security;
 drop policy if exists "Filme lesen (angemeldet)" on public."Filme";
-create policy "Filme lesen (angemeldet)" on public."Filme"
-	for select to authenticated using (true);
+create policy "Filme lesen (Friend/Admin)" on public."Filme"
+	for select to authenticated using (
+		exists (
+			select 1 from public.profiles
+			where id = (select auth.uid()) and role in ('friend', 'admin')
+		)
+	);
