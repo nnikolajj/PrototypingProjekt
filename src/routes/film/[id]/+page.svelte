@@ -10,8 +10,19 @@
 	const watchHref = $derived(
 		data.user ? `/film/${m.id}/anschauen` : `/login?weiter=/film/${m.id}/anschauen`
 	);
-	// Schauen dürfen nur Friends und Admins; normale User sehen den Button gesperrt.
-	const watchLocked = $derived(!!data.user && !['friend', 'admin'].includes(data.user.role));
+	// Friends und Admins dürfen alles schauen; normale User nur Gratis-Filme.
+	const canWatchAll = $derived(!!data.user && ['friend', 'admin'].includes(data.user.role));
+	const isUser = $derived(!!data.user && !canWatchAll);
+
+	// Auswahl unter dem Button (nur Friend/Admin): Free = Gratis-Seite, DE = Anschauen-Seite, EN folgt später
+	const versions = [
+		{ value: 'free', label: 'Free' },
+		{ value: 'de', label: 'DE' },
+		{ value: 'en', label: 'EN' }
+	];
+	let version = $state('de');
+	/** @param {string} value */
+	const versionDisabled = (value) => (value === 'free' && !data.gratisLink) || value === 'en';
 
 	// Film-Map: wird erst beim Aufklappen geladen (spart ~17 TMDB-Anfragen pro Seitenaufruf)
 	let mapOpen = $state(false);
@@ -97,15 +108,49 @@
 				<div class="no-video muted">Kein Trailer verfügbar</div>
 			{/if}
 		</div>
-		{#if watchLocked}
+		{#if isUser && data.gratisLink}
+			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
+				▶ Gratis anschauen <span aria-hidden="true">↗</span>
+			</a>
+			<p class="watch-note">Gratis und legal bei Streaming-Anbietern (Übersicht von TMDB).</p>
+		{:else if isUser}
 			<button class="btn btn-primary watch" disabled aria-describedby="watch-note">
 				▶ Anschauen <span aria-hidden="true">☆</span>
 			</button>
 			<p id="watch-note" class="watch-note">
-				🔒 Filme schauen können nur <strong>Friends</strong>. Frag einen Admin, ob er dich freischaltet.
+				🔒 Diesen Film können nur <strong>Friends</strong> schauen. Gratis-Filme kannst du direkt schauen.
 			</p>
+		{:else if canWatchAll && version === 'free' && data.gratisLink}
+			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
+				▶ Gratis anschauen <span aria-hidden="true">↗</span>
+			</a>
 		{:else}
 			<a href={watchHref} class="btn btn-primary watch">▶ Anschauen <span aria-hidden="true">☆</span></a>
+		{/if}
+
+		{#if canWatchAll}
+			<div class="segmented" role="radiogroup" aria-label="Version">
+				{#each versions as v (v.value)}
+					<label
+						class:selected={version === v.value}
+						class:disabled={versionDisabled(v.value)}
+						title={v.value === 'en'
+							? 'Kommt bald'
+							: v.value === 'free' && !data.gratisLink
+								? 'Dieser Film ist nicht gratis verfügbar'
+								: ''}
+					>
+						<input
+							type="radio"
+							name="version"
+							value={v.value}
+							bind:group={version}
+							disabled={versionDisabled(v.value)}
+						/>
+						{v.label}
+					</label>
+				{/each}
+			</div>
 		{/if}
 	</section>
 </div>
@@ -282,6 +327,53 @@
 		font-size: 0.85rem;
 		color: var(--text-dim);
 		text-align: center;
+	}
+
+	/* Versionsauswahl als Segmented Control (wie auf der Admin-Seite) */
+	.segmented {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 3px;
+		margin-top: 0.75rem;
+		padding: 3px;
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--glass-border);
+	}
+
+	.segmented label {
+		position: relative;
+		text-align: center;
+		padding: 0.5rem;
+		border-radius: 9px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-dim);
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+
+	.segmented label.selected {
+		background: var(--glass-strong);
+		color: var(--text);
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+	}
+
+	.segmented label.disabled {
+		opacity: 0.35;
+		cursor: not-allowed;
+	}
+
+	.segmented label:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+	}
+
+	.segmented input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	.block {

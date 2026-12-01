@@ -14,7 +14,8 @@
 	const tiles = [
 		{ href: '/genres', label: 'Genres', sub: 'Nach Stimmung stöbern', icon: '🎭' },
 		{ href: '/top-100', label: 'Top 100', sub: 'Die bestbewerteten Filme', icon: '🏆' },
-		{ href: '/neuste', label: 'Neuste', sub: 'Gerade im Kino', icon: '✨' }
+		{ href: '/neuste', label: 'Neuste', sub: 'Gerade im Kino', icon: '✨' },
+		{ href: '/gratis', label: 'Gratis', sub: 'Legal & kostenlos schauen', icon: '🎁' }
 	];
 </script>
 

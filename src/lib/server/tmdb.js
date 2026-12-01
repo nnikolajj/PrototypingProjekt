@@ -172,6 +172,40 @@ export async function byGenre(genreId, page = 1) {
 	return { movies: data.results.map(slim), totalPages: Math.min(data.total_pages, 500) };
 }
 
+export const GRATIS_SORTS = /** @type {const} */ ({
+	beliebt: 'popularity.desc',
+	bewertung: 'vote_average.desc',
+	neuste: 'primary_release_date.desc'
+});
+
+/**
+ * @param {{ genre?: number | null, sterne?: number, reviews?: number,
+ *   sort?: keyof typeof GRATIS_SORTS, page?: number }} filter
+ */
+export async function gratis({ genre = null, sterne = 0, reviews = 0, sort = 'beliebt', page = 1 }) {
+	/** @type {Record<string, string | number>} */
+	const params = {
+		watch_region: REGION,
+		with_watch_monetization_types: 'free|ads',
+		sort_by: GRATIS_SORTS[sort],
+		page
+	};
+	if (genre) params.with_genres = genre;
+	if (sterne) params['vote_average.gte'] = sterne;
+	// Nach Bewertung sortiert mindestens 50 Reviews, sonst stehen Filme mit 1 × 10 Sternen oben
+	const minReviews = sort === 'bewertung' ? Math.max(reviews, 50) : reviews;
+	if (minReviews) params['vote_count.gte'] = minReviews;
+	// Nach Datum sortiert keine angekündigten Filme aus der Zukunft zeigen
+	if (sort === 'neuste') params['primary_release_date.lte'] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+
+	const data = await tmdb('/discover/movie', params);
+	return {
+		movies: data.results.map(slim),
+		totalPages: Math.min(data.total_pages, 500),
+		total: data.total_results
+	};
+}
+
 /** Top 100: die ersten 5 Seiten von "top_rated" (je 20 Filme). */
 export async function top100() {
 	const pages = await Promise.all([1, 2, 3, 4, 5].map((page) => tmdb('/movie/top_rated', { page })));
@@ -205,6 +239,7 @@ export async function movie(id) {
 
 	return {
 		...slim(m),
+		originalTitle: m.original_title,
 		tagline: m.tagline,
 		overview: m.overview,
 		runtime: m.runtime,
@@ -222,7 +257,9 @@ export async function movie(id) {
 			link: providers.link,
 			flatrate: providers.flatrate ?? [],
 			rent: providers.rent ?? [],
-			buy: providers.buy ?? []
+			buy: providers.buy ?? [],
+			// Gratis (free) und gratis mit Werbung (ads)
+			free: [...(providers.free ?? []), ...(providers.ads ?? [])]
 		},
 		recommendations: (m.recommendations?.results ?? []).slice(0, 12).map(slim)
 	};

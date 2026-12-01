@@ -143,3 +143,22 @@ grant execute on function public.set_user_role(text, text) to authenticated;
 
 -- Den ersten Admin einmalig von Hand setzen (danach geht alles über /admin):
 -- update public.profiles set role = 'admin' where username = '<dein-username>';
+
+-- ─────────────────────────────────────────────────────────────
+-- Filme: Titelliste (importiert). Die App sucht nur die id über den Titel.
+-- ─────────────────────────────────────────────────────────────
+alter table public."Filme" add column if not exists id bigint generated always as identity primary key;
+
+-- Lesen nur für angemeldete User und nur die Spalten id + titel
+revoke all on public."Filme" from anon, authenticated;
+grant select (id, titel, detail) on public."Filme" to authenticated;
+
+alter table public."Filme" enable row level security;
+drop policy if exists "Filme lesen (angemeldet)" on public."Filme";
+create policy "Filme lesen (Friend/Admin)" on public."Filme"
+	for select to authenticated using (
+		exists (
+			select 1 from public.profiles
+			where id = (select auth.uid()) and role in ('friend', 'admin')
+		)
+	);

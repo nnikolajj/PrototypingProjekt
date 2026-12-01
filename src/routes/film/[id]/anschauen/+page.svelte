@@ -1,6 +1,8 @@
 <script>
 	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import { img } from '#lib/tmdb-image.js';
+	import VoePlayer from '#lib/components/VoePlayer.svelte';
+
 
 	let { data } = $props();
 	const m = $derived(data.movie);
@@ -12,6 +14,7 @@
 	const groups = $derived(
 		p
 			? [
+					{ label: 'Gratis', items: p.free },
 					{ label: 'Im Abo', items: p.flatrate },
 					{ label: 'Leihen', items: p.rent },
 					{ label: 'Kaufen', items: p.buy }
@@ -48,12 +51,7 @@
 
 <div class="player glass" class:spot={lightsOff}>
 	{#if m.trailerKey}
-		<iframe
-			src="https://www.youtube-nocookie.com/embed/{m.trailerKey}?autoplay=1"
-			title="Trailer: {m.title}"
-			allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture"
-			allowfullscreen
-		></iframe>
+		<VoePlayer src={data.stream} />
 	{:else if m.backdrop}
 		<img src={img(m.backdrop, 'w1280')} alt="" />
 	{/if}
@@ -88,11 +86,11 @@
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity 0.5s;
-		z-index: 40;
+		z-index: 60;
 	}
 
 	.dimmer.on {
-		opacity: 0.88;
+		opacity: 0.96;
 	}
 
 	.head {
@@ -109,12 +107,11 @@
 
 	.lamp {
 		position: relative;
-		z-index: 45;
+		z-index: 65;
 	}
 
 	.lamp.active {
-		border-color: #ffd60a;
-		box-shadow: 0 0 24px rgba(255, 214, 10, 0.35);
+		opacity: 0.7;
 	}
 
 	.player {
@@ -125,8 +122,8 @@
 	}
 
 	.player.spot {
-		z-index: 45;
-		box-shadow: 0 0 120px rgba(10, 132, 255, 0.25);
+		z-index: 65;
+		box-shadow: 0 0 80px rgba(10, 132, 255, 0.12);
 	}
 
 	.player iframe,

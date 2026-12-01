@@ -87,6 +87,7 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   ├── Genres (/genres) → Genre (/genres/[id])
   ├── Top 100 (/top-100)
   ├── Neuste (/neuste)
+  ├── Gratis (/gratis?genre=…&sterne=…&reviews=…&sort=…)
   └── Film-Infos (/film/[id])
       └── Anschauen (/film/[id]/anschauen)   nur Rolle Friend/Admin
   Anmelden / Registrieren (/login)
@@ -99,13 +100,14 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
 
   | Screen | Beschreibung |
   |---|---|
-  | ![Startseite](docs/screenshots/01-startseite.png) | **Startseite:** Grosses Suchfeld, «Heutige Auswahl» mit Datum und Genre je Film, rechts Kacheln zu Genres / Top 100 / Neuste, darunter die Film-Map mit schwebender Suche (oben links) und Zoom-Steuerung (oben rechts). |
+  | ![Startseite](docs/screenshots/01-startseite.png) | **Startseite:** Grosses Suchfeld, «Heutige Auswahl» mit Datum und Genre je Film, rechts Kacheln zu Genres / Top 100 / Neuste / Gratis, darunter die Film-Map mit schwebender Suche (oben links) und Zoom-Steuerung (oben rechts). |
   | ![Film-Infos](docs/screenshots/03-film-infos.png) | **Film-Infos:** Poster, Infos (Datum, Dauer, Regie, Bewertung, Genres), Trailer und «Anschauen»-Button, Besetzung, aufklappbare Film-Map und «Das könnte dir auch gefallen». |
   | ![Login](docs/screenshots/04-login.png) | **Anmelden / Registrieren:** Username und Passwort, Turnstile-Bot-Schutz, Wechsel zwischen Anmelden und Registrieren. |
   | ![Genres](docs/screenshots/05-genres.png) | **Genres:** Übersicht aller Genres als Einstieg zum Stöbern. |
   | ![Top 100](docs/screenshots/06-top-100.png) | **Top 100:** Die bestbewerteten Filme als Poster-Raster. |
   | ![Suche](docs/screenshots/07-suche.png) | **Suche:** Trefferliste zur Eingabe (hier «batman»). |
   | ![Neuste](docs/screenshots/08-neuste.png) | **Neuste:** Filme, die aktuell im Kino laufen. |
+  | ![Gratis](docs/screenshots/09-gratis.png) | **Gratis:** Filme, die in der Schweiz legal gratis laufen, mit Filtern für Genre, Sterne, Mindestanzahl Reviews und Sortierung. |
   | _[OFFEN: Screenshot Profil]_ | **Profil:** Name und Profilbild ändern, Rolle als Badge, Abmelden; Admins sehen einen Link «Rollen verwalten». |
   | _[OFFEN: Screenshot Admin]_ | **Admin:** Username eingeben, Rolle per Segmented Control wählen, Liste aller Nutzenden mit Rollen-Badge und «Ändern». |
   | _[OFFEN: Screenshot Anschauen]_ | **Anschauen:** Trailer-Player und Anbieter (Abo / Leihen / Kaufen) in der Schweiz. |
@@ -183,9 +185,9 @@ Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erwe
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.4 Rollen (User, Friend, Admin) mit Admin-Seite
-- **Beschreibung & Nutzen:** Neue Konten haben die Rolle «User» und können stöbern; «Anschauen» ist für sie gesperrt (Button deaktiviert mit Erklärung). «Friend» darf Filme schauen. «Admin» darf zusätzlich auf `/admin` die Rolle anderer Nutzender über den Username setzen.
+- **Beschreibung & Nutzen:** Neue Konten haben die Rolle «User» und können stöbern; bei Gratis-Filmen führt «Anschauen» direkt zu den legalen Gratis-Anbietern, bei allen anderen Filmen ist der Button gesperrt (deaktiviert mit Erklärung). «Friend» darf Filme schauen und wählt unter dem Button per Button-Gruppe die Version: «Free» (Gratis-Anbieter, ausgegraut wenn der Film nicht gratis ist), «DE» (Anschauen-Seite, vorausgewählt) oder «EN» (noch ausgegraut, folgt später). «Admin» darf zusätzlich auf `/admin` die Rolle anderer Nutzender über den Username setzen.
 - **Abgrenzung zum Mindestumfang:** Rollen- und Rechtekonzept, das auf drei Ebenen durchgesetzt wird: Oberfläche, SvelteKit-Server (Redirects / 403) und Datenbank (Spaltenrechte, Security-Definer-Funktion, keine Selbständerung).
-- **Umsetzung:** Spalte `role` mit Check-Constraint; Nutzende dürfen nur `name` und `avatar_url` ändern. `set_user_role` prüft Admin-Recht, gültige Rolle, existierenden Username und verbietet die eigene Rolle zu ändern. Die Seite `/admin` ruft die Funktion per RPC auf.
+- **Umsetzung:** Spalte `role` mit Check-Constraint; Nutzende dürfen nur `name` und `avatar_url` ändern. `set_user_role` prüft Admin-Recht, gültige Rolle, existierenden Username und verbietet die eigene Rolle zu ändern. Die Seite `/admin` ruft die Funktion per RPC auf. Ob ein Film gratis ist, entscheidet [`film/[id]/+page.server.js`](src/routes/film/[id]/+page.server.js) anhand der Streaming-Daten von TMDB (Anbieter «free» oder «ads» in der Schweiz); der Link öffnet die TMDB-Übersicht der Gratis-Anbieter in einem neuen Tab (Einbetten ist dort nicht möglich).
 - **Nachweise:** _[OFFEN: Screenshots Admin-Seite und gesperrter «Anschauen»-Button]_. Code: [`schema.sql` – Rollen](supabase/schema.sql#L83-L145), [`session.js` – `ROLES`, `canWatch`](src/lib/server/session.js#L34-L37), [`admin/+page.server.js`](src/routes/admin/+page.server.js), [`admin/+page.svelte`](src/routes/admin/+page.svelte), [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js), gesperrter Button in [`film/[id]/+page.svelte`](src/routes/film/[id]/+page.svelte#L100-L108). Issue: [#6](https://github.com/nnikolajj/PrototypingProjekt/issues/6).
 - **Bezug zur Evaluation:** Nein.
 
