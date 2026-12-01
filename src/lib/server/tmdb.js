@@ -196,7 +196,7 @@ export async function gratis({ genre = null, sterne = 0, reviews = 0, sort = 'be
 	const minReviews = sort === 'bewertung' ? Math.max(reviews, 50) : reviews;
 	if (minReviews) params['vote_count.gte'] = minReviews;
 	// Nach Datum sortiert keine angekündigten Filme aus der Zukunft zeigen
-	if (sort === 'neuste') params['primary_release_date.lte'] = new Date().toISOString().slice(0, 10);
+	if (sort === 'neuste') params['primary_release_date.lte'] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
 
 	const data = await tmdb('/discover/movie', params);
 	return {
