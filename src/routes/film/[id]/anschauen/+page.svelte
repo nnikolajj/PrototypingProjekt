@@ -116,7 +116,7 @@
 
 	.player {
 		position: relative;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: auto;
 		overflow: hidden;
 		padding: 0;
 	}

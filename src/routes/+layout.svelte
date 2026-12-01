@@ -51,7 +51,7 @@
 <footer class="container footer">
 	<span>Filmdaten von</span>
 	<a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>
-	<span class="muted">· Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</span>
+	<span class="muted">· Nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</span>
 </footer>
 
 <style>

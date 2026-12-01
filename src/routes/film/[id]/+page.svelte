@@ -112,14 +112,11 @@
 			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
 				▶ Gratis anschauen <span aria-hidden="true">↗</span>
 			</a>
-			<p class="watch-note">Gratis und legal bei Streaming-Anbietern (Übersicht von TMDB).</p>
+			<p class="watch-note">Gratis bei Streaming-Anbietern (Übersicht von TMDB).</p>
 		{:else if isUser}
 			<button class="btn btn-primary watch" disabled aria-describedby="watch-note">
 				▶ Anschauen <span aria-hidden="true">☆</span>
 			</button>
-			<p id="watch-note" class="watch-note">
-				🔒 Diesen Film können nur <strong>Friends</strong> schauen. Gratis-Filme kannst du direkt schauen.
-			</p>
 		{:else if canWatchAll && version === 'free' && data.gratisLink}
 			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
 				▶ Gratis anschauen <span aria-hidden="true">↗</span>

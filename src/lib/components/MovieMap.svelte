@@ -518,7 +518,6 @@
 		{#if override}
 			<button class="btn btn-ghost small" onclick={() => ((override = null), resetView())}>↺ Zurück</button>
 		{/if}
-		<span>Ziehen zum Bewegen · Klick auf einen Film zentriert die Map · Klick auf die Mitte öffnet die Infoseite</span>
 	</div>
 </div>
 
