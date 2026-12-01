@@ -1,7 +1,3 @@
-<!--
-	Bragi ist der nordische Gott der Dichtkunst und wird mit einer Harfe/Leier dargestellt.
-	Das Logo ist eine stilisierte Leier mit Saiten.
--->
 <script>
 	let { size = 34 } = $props();
 </script>
