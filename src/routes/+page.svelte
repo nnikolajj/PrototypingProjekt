@@ -20,8 +20,8 @@
 </script>
 
 <section class="hero">
-	<h1>Was schauen wir heute?</h1>
-	<p class="muted">Entdecke Filme, finde Ähnliches und lass dich inspirieren.</p>
+	<h1>Was steht heute an?</h1>
+	<p class="muted">Lass dich inspirieren. Finde und entdecke Filme. Wie es früher beim Fehrnsehschauen war </p>
 	<div class="search-wrap"><SearchBar /></div>
 </section>
 
