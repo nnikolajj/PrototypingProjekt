@@ -9,7 +9,7 @@
 | Projekttitel | Bragirium |
 | Verfasser/in | Nikolaj Greger, VZb |
 | GitHub-Repository | https://github.com/nnikolajj/PrototypingProjekt |
-| Aktuelle App | _[OFFEN: noch nicht deployt]_ |
+| Aktuelle App | bragirium.com |
 | Getestete Version | _[OFFEN: Link; Commit/Tag der evaluierten Version]_ |
 | Testzugänge | _[OFFEN: Testkonten je Rolle (User, Friend, Admin) bzw. Bereitstellungsweg – Repository ist öffentlich, Passwörter daher nicht hier]_ |
 | Figma / Referenz-Mockup | [Bragirium – Prototyping Übung 10 (Figma)](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
