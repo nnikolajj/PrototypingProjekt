@@ -86,7 +86,7 @@
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity 0.5s;
-		z-index: 60; /* über der Kopfzeile (50), damit auch sie dunkel wird */
+		z-index: 60;
 	}
 
 	.dimmer.on {

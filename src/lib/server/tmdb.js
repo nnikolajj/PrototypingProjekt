@@ -172,7 +172,6 @@ export async function byGenre(genreId, page = 1) {
 	return { movies: data.results.map(slim), totalPages: Math.min(data.total_pages, 500) };
 }
 
-/** Sortierungen für die Gratis-Seite (Wert in der URL → TMDB-sort_by). */
 export const GRATIS_SORTS = /** @type {const} */ ({
 	beliebt: 'popularity.desc',
 	bewertung: 'vote_average.desc',
@@ -180,8 +179,6 @@ export const GRATIS_SORTS = /** @type {const} */ ({
 });
 
 /**
- * Filme, die in der Schweiz legal gratis laufen (ganz gratis oder mit Werbung),
- * laut JustWatch-Daten von TMDB. Alle Filter rechnet TMDB selbst – eine Anfrage pro Seite.
  * @param {{ genre?: number | null, sterne?: number, reviews?: number,
  *   sort?: keyof typeof GRATIS_SORTS, page?: number }} filter
  */

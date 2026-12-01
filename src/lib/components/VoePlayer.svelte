@@ -5,7 +5,6 @@
   let video;
 
 $effect(() => {
-  console.log('src:', src);            // ist die URL überhaupt angekommen?
   if (!src) return;
   let hls;
   if (Hls.isSupported()) {

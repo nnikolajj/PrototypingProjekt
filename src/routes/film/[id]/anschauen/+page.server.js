@@ -11,7 +11,6 @@ import { extractVoe } from '#lib/server/voe.ts';
  * @param {string[]} titles Titel in Suchreihenfolge (z.B. deutsch, dann Original)
  */
 async function findFilmId(supabase, titles) {
-	// Die Tabelle trennt Untertitel oft mit " - " statt ": " (z.B. "Der Herr der Ringe - Die Gefährten")
 	const variants = titles.filter(Boolean).flatMap((t) => [t, t.replace(/\s*:\s+/g, ' - ')]);
 	for (const title of new Set(variants)) {
 		// % und _ sind bei ilike Platzhalter – escapen, damit exakt gesucht wird
@@ -35,8 +34,6 @@ async function findFilmLink(supabase, id) {
 		.select('detail')
 		.eq('id', id)
 		.maybeSingle();
-
-	console.log('id:', id, 'data:', data, 'error:', error);
 
 	return data?.detail ?? null;
 	

@@ -22,8 +22,8 @@ export async function load({ url }) {
 		genre: all.some((g) => g.id === genreId) ? genreId : null,
 		sterne: pick(q, 'sterne', STERNE),
 		reviews: pick(q, 'reviews', REVIEWS),
-		sort: /** @type {keyof typeof GRATIS_SORTS} */ (sortParam in GRATIS_SORTS ? sortParam : 'beliebt'),
-		page: Math.min(500, Math.max(1, Number(q.get('seite')) || 1))
+		sort: /** @type {keyof typeof GRATIS_SORTS} */ (Object.hasOwn(GRATIS_SORTS, sortParam) ? sortParam : 'beliebt'),
+		page: Math.min(500, Math.max(1, Math.trunc(Number(q.get('seite'))) || 1))
 	};
 
 	return {
