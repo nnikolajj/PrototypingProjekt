@@ -128,7 +128,8 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   - `src/lib/server/tmdb.js` – alle TMDB-Aufrufe, Tagesprogramm, Film-Map, Caching.
   - `src/lib/server/session.js` – Profil des eingeloggten Users, Rollen, Username-Login, Profilbild-Upload.
   - `src/hooks.server.js` – erstellt pro Anfrage den Supabase-Client mit Session-Cookies.
-  - Komponenten in `src/lib/components/`: `MovieMap`, `MapSearch`, `MovieCard`, `MovieGrid`, `SearchBar`, `Turnstile`, `Avatar`, `AvatarPicker`, `PageHeader`, `Breadcrumb`, `Logo`.
+  - Komponenten in `src/lib/components/`: `MovieMap`, `MapSearch`, `MovieCard`, `MovieGrid`, `SearchBar`, `Turnstile`, `Avatar`, `AvatarPicker`, `PageHeader`, `Breadcrumb`, `Logo`, `SegmentedControl` (Auswahl wie Free/DE/EN oder Rollen), `Pager` (Zurück/Weiter), `RoleBadge` (Rollen-Badge).
+  - `src/app.css` – Farben und Masse als CSS-Variablen sowie globale Klassen: `.glass`, `.btn` (`.btn-primary`, `.btn-ghost`, `.btn-sm`), `.field`, `.input`, `.select`, `.hint`, `.error-text`, `.alert` (`.alert-success`, `.alert-error`). Regel: Wiederkehrendes Markup mit Verhalten wird eine Komponente, reines Styling eine globale Klasse.
   - State: lokal mit Svelte-5-Runes (`$state`, `$derived`, `$effect`); keine globalen Stores nötig, der eingeloggte User kommt über `+layout.server.js`.
 - **Daten & Schnittstellen:**
   - **Filmdaten:** werden nicht gespeichert, sondern serverseitig live von der TMDB-API geholt (Sprache `de-DE`, Region `CH`). Der API-Schlüssel liegt nur in `.env` auf dem Server.

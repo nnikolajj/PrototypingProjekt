@@ -98,7 +98,7 @@
 </script>
 
 <div class="search" class:expanded={showList}>
-	<label class="field">
+	<label class="search-row">
 		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 			<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
 			<path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -202,7 +202,7 @@
 			0 0 0 4px var(--accent-soft);
 	}
 
-	.field {
+	.search-row {
 		display: flex;
 		align-items: center;
 		gap: 0.55rem;

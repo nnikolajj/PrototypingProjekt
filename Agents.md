@@ -32,6 +32,7 @@ Ablauf: Issue → Branch → Plan → Umsetzung → Commit & Push → Pull Reque
 - Commit-Nachrichten im Stil `typ(bereich): kurze Beschreibung (#issue-nummer)`, zum Beispiel `feat(auth): Rollen für User, Friend und Admin (#6)`. Typen: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`.
 - Wenn die Änderungen fertig und geprüft sind (`npm run check`, `npm run build`), committe selbst und pushe den Aufgaben-Branch. Pushe niemals `master` oder `main`, verwende kein Force-Push.
 - Öffne danach einen Pull Request gegen `master` (mit `gh pr create`, falls die GitHub-CLI installiert und angemeldet ist; sonst den Link zum Erstellen des PRs nennen). Die PR-Beschreibung enthält: Zusammenfassung, wichtigste Änderungen, wie getestet wurde, `Closes #<issue-nummer>` und einen Hinweis, dass der Code mit KI-Unterstützung entstanden ist.
+- nimm co-authored raus
 - **Mergen macht nur der Projektinhaber** nach seinem Review. Merge niemals selbst und aktiviere kein Auto-Merge.
 - Falls Issue-Suche, Commit, Push oder PR nicht möglich ist, fahre nicht mit einer erfundenen Lösung fort: Berichte den konkreten Grund und den verbleibenden Zustand.
 

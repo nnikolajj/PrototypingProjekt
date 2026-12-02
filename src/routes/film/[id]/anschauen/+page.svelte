@@ -163,7 +163,6 @@
 	}
 
 	.credit {
-		font-size: 0.75rem;
 		margin: 0.5rem 0 0;
 	}
 </style>
