@@ -2,6 +2,7 @@
 	import SearchBar from '#lib/components/SearchBar.svelte';
 	import MovieCard from '#lib/components/MovieCard.svelte';
 	import MovieMap from '#lib/components/MovieMap.svelte';
+	import ImageTile from '#lib/components/ImageTile.svelte';
 
 	let { data } = $props();
 
@@ -11,13 +12,12 @@
 		month: 'long'
 	});
 
-	const tiles = [
-		{ href: '/gratis', label: 'Gratis', sub: 'Legal & kostenlos schauen', icon: '🎁' },
-		{ href: '/top-100', label: 'Top 100', sub: 'Die bestbewerteten Filme', icon: '🏆' },
-		{ href: '/neuste', label: 'Neuste', sub: 'Gerade im Kino', icon: '✨' },
-		{ href: '/genres', label: 'Genres', sub: 'Nach Stimmung durchschauen', icon: '🎭' },
-
-	];
+	const tiles = /** @type {const} */ ([
+		{ key: 'gratis', href: '/gratis', label: 'Gratis', sub: 'Legal & kostenlos schauen', icon: '🎁' },
+		{ key: 'top100', href: '/top-100', label: 'Top 100', sub: 'Die bestbewerteten Filme', icon: '🏆' },
+		{ key: 'neuste', href: '/neuste', label: 'Neuste', sub: 'Gerade im Kino', icon: '✨' },
+		{ key: 'alle', href: '/genres', label: 'Genres', sub: 'Nach Stimmung durchschauen', icon: '🎭' }
+	]);
 </script>
 
 <section class="hero">
@@ -27,17 +27,20 @@
 </section>
 
 <div class="layout">
-	<aside class="tiles" aria-label="Kategorien">
-		{#each tiles as t}
-			<a href={t.href} class="tile glass">
-				<span class="icon">{t.icon}</span>
-				<span class="text">
-					<strong>{t.label}</strong>
-					<small>{t.sub}</small>
-				</span>
-				<span class="chev">›</span>
-			</a>
+	{#snippet tileList(/** @type {Record<string, any> | null} */ images)}
+		{#each tiles as t (t.key)}
+			<ImageTile href={t.href} label={t.label} sub={t.sub} icon={t.icon} image={images?.[t.key]} ratio="2 / 1" />
 		{/each}
+	{/snippet}
+
+	<aside class="tiles" aria-label="Kategorien">
+		{#await data.tileImages}
+			{@render tileList(null)}
+		{:then images}
+			{@render tileList(images)}
+		{:catch}
+			{@render tileList(null)}
+		{/await}
 	</aside>
 
 	<div class="content">
@@ -123,51 +126,6 @@
 		top: 88px;
 	}
 
-	.tile {
-		display: flex;
-		align-items: center;
-		gap: 0.9rem;
-		padding: 1.1rem 1.2rem;
-		transition:
-			transform 0.2s,
-			background 0.2s,
-			border-color 0.2s;
-	}
-
-	.tile:hover {
-		transform: translateY(-2px);
-		background: var(--glass-strong);
-		border-color: rgba(10, 132, 255, 0.5);
-	}
-
-	.icon {
-		width: 42px;
-		height: 42px;
-		border-radius: 12px;
-		display: grid;
-		place-items: center;
-		font-size: 1.3rem;
-		background: var(--accent-soft);
-		flex-shrink: 0;
-	}
-
-	.text {
-		display: flex;
-		flex-direction: column;
-		flex: 1;
-	}
-
-	.text small {
-		color: var(--text-dim);
-		font-size: 0.8rem;
-		margin-top: 0.1rem;
-	}
-
-	.chev {
-		font-size: 1.5rem;
-		color: var(--text-faint);
-	}
-
 	.picks {
 		list-style: none;
 		margin: 0;
@@ -233,11 +191,11 @@
 		}
 		.tiles {
 			position: static;
-			flex-direction: row;
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(220px, 1fr);
 			overflow-x: auto;
-		}
-		.tile {
-			flex: 1 0 200px;
+			padding-bottom: 0.5rem;
 		}
 	}
 
