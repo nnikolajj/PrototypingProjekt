@@ -222,6 +222,53 @@ export async function newest() {
 		.sort((/** @type {any} */ a, /** @type {any} */ b) => b.year.localeCompare(a.year));
 }
 
+/** @type {{ day: string, images: Promise<TileImages> } | null} */
+let tileCache = null;
+
+/**
+ * @typedef {{ genres: Record<number, string | null>, alle: string | null,
+ *   top100: string | null, neuste: string | null, gratis: string | null }} TileImages
+ */
+
+/** Hintergrundbilder für die Kacheln, pro Tag fest. */
+export function tileImages() {
+	const day = swissDay();
+	if (tileCache?.day !== day) {
+		const images = buildTileImages(day);
+		tileCache = { day, images };
+		images.catch(() => {
+			if (tileCache?.images === images) tileCache = null;
+		});
+	}
+	return tileCache.images;
+}
+
+/** @param {{ backdrop: string | null }[]} movies @param {() => number} rand */
+function pickBackdrop(movies, rand) {
+	const withImage = movies.filter((m) => m.backdrop).slice(0, 10);
+	return withImage.length ? withImage[Math.floor(rand() * withImage.length)].backdrop : null;
+}
+
+/** @param {string} day @returns {Promise<TileImages>} */
+async function buildTileImages(day) {
+	const rand = seededRandom(`kacheln-${day}`);
+	const list = await genres();
+	const [perGenre, popular, top, neu, frei] = await Promise.all([
+		Promise.all(list.map((g) => byGenre(g.id).then((r) => r.movies))),
+		tmdb('/movie/popular', { region: REGION }).then((d) => d.results.map(slim)),
+		tmdb('/movie/top_rated').then((d) => d.results.map(slim)),
+		newest(),
+		gratis({}).then((r) => r.movies)
+	]);
+	return {
+		genres: Object.fromEntries(list.map((g, i) => [g.id, pickBackdrop(perGenre[i], rand)])),
+		alle: pickBackdrop(popular, rand),
+		top100: pickBackdrop(top, rand),
+		neuste: pickBackdrop(neu, rand),
+		gratis: pickBackdrop(frei, rand)
+	};
+}
+
 /** @param {string | number} id */
 export async function movie(id) {
 	const m = await tmdb(`/movie/${id}`, {
