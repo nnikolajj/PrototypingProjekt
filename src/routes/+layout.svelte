@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import '../mobile.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -118,6 +119,7 @@
 		color: #6cb6ff;
 	}
 
+	/* ===== Mobile ===== */
 	@media (max-width: 560px) {
 		.profile-label {
 			display: none;
