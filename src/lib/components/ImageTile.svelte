@@ -8,13 +8,14 @@
 	 *   sub?: string,
 	 *   icon?: string,
 	 *   image?: string | null,
-	 *   ratio?: string
+	 *   ratio?: string,
+	 *   reveal?: boolean
 	 * }}
 	 */
-	let { href, label, sub, icon, image, ratio = '16 / 9' } = $props();
+	let { href, label, sub, icon, image, ratio = '16 / 9', reveal = false } = $props();
 </script>
 
-<a {href} class="tile" style:aspect-ratio={ratio}>
+<a {href} class="tile" class:reveal style:aspect-ratio={ratio}>
 	{#if image}
 		<img src={img(image, 'w780')} alt="" loading="lazy" />
 	{/if}
@@ -92,5 +93,55 @@
 	small {
 		font-size: 0.8rem;
 		color: #d4d4d8;
+	}
+
+	.reveal {
+		justify-content: center;
+		align-items: center;
+		text-align: center;
+		background: var(--bg-elev);
+		transition:
+			transform 0.3s ease,
+			border-color 0.3s,
+			box-shadow 0.3s;
+	}
+
+	.reveal .content {
+		align-items: center;
+	}
+
+	.reveal strong {
+		font-size: 1.5rem;
+	}
+
+	.reveal img,
+	.reveal::after {
+		opacity: 0;
+		transition:
+			opacity 0.35s ease,
+			transform 0.4s ease;
+	}
+
+	.reveal:hover,
+	.reveal:focus-visible {
+		transform: scale(1.04);
+		border-color: rgba(255, 255, 255, 0.9);
+		box-shadow:
+			0 14px 40px rgba(0, 0, 0, 0.5),
+			0 0 0 2px rgba(255, 255, 255, 0.25);
+	}
+
+	.reveal:hover img,
+	.reveal:focus-visible img,
+	.reveal:hover::after,
+	.reveal:focus-visible::after {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.reveal img,
+		.reveal::after {
+			opacity: 1;
+		}
 	}
 </style>

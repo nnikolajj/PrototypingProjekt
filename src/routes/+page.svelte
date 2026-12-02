@@ -29,7 +29,7 @@
 <div class="layout">
 	{#snippet tileList(/** @type {Record<string, any> | null} */ images)}
 		{#each tiles as t (t.key)}
-			<ImageTile href={t.href} label={t.label} sub={t.sub} icon={t.icon} image={images?.[t.key]} ratio="2 / 1" />
+			<ImageTile href={t.href} label={t.label} sub={t.sub} icon={t.icon} image={images?.[t.key]} ratio="2 / 1" reveal />
 		{/each}
 	{/snippet}
 
