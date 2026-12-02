@@ -111,11 +111,15 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   | _[OFFEN: Screenshot Profil]_ | **Profil:** Name und Profilbild ändern, Rolle als Badge, Abmelden; Admins sehen einen Link «Rollen verwalten». |
   | _[OFFEN: Screenshot Admin]_ | **Admin:** Username eingeben, Rolle per Segmented Control wählen, Liste aller Nutzenden mit Rollen-Badge und «Ändern». |
   | _[OFFEN: Screenshot Anschauen]_ | **Anschauen:** Trailer-Player und Anbieter (Abo / Leihen / Kaufen) in der Schweiz. |
+  | ![Startseite mobil](docs/screenshots/10-mobile-startseite.png) | **Startseite auf dem Handy:** «Heutige Auswahl» als Carousel – ein Poster in der Mitte, die Nachbarn schauen hervor, Punkte darunter zeigen die Position. Die Film-Map folgt direkt darunter. |
+  | ![Kategorien mobil](docs/screenshots/11-mobile-kategorien.png) | **Kategorien auf dem Handy:** Die Kacheln Gratis / Top 100 / Neuste / Genres fahren über den Button «Kategorien» als Schublade von links herein. |
+  | ![Film-Infos mobil](docs/screenshots/12-mobile-film-infos.png) | **Film-Infos auf dem Handy:** Alles untereinander in der Reihenfolge Poster, Titel, Infos, Trailer, «Anschauen», Besetzung (seitlich wischbar), aufklappbare Map, ähnliche Filme. |
 
 - **Designentscheidungen:**
   - **Dunkles «Glass»-Design mit blauem Akzent:** dunkler Hintergrund lässt die Poster wirken und ist abends angenehm; halbtransparente, unscharfe Flächen für Karten, Suche und Steuerelemente.
   - **Wenig Auswahl auf der Startseite:** nur 5 Filme in der «Heutigen Auswahl», damit man sich schnell entscheiden kann; Kacheln für alle, die gezielt stöbern wollen.
   - **Film-Map wie eine Landkarte:** Ziehen zum Verschieben, Zoomen mit +/−, Pinch oder Ctrl/⌘ + Mausrad; Abstand zur Mitte = Ähnlichkeit; Beschriftungen überlappen nicht. Auf der Film-Infoseite ist die Map aufklappbar, damit die Seite übersichtlich bleibt.
+  - **Mobile Ansicht:** Auf dem Handy steht der Inhalt im Vordergrund. Die Auswahl wird zum Carousel, damit ein Poster gross sichtbar ist statt fünf kleiner; die Kategorien-Kacheln liegen in einer Schublade, damit die Auswahl direkt unter der Suche beginnt. Auf der Film-Infoseite kommt das Poster zuerst, danach Titel, Infos, Trailer und «Anschauen». Am Desktop bleibt das Layout unverändert.
   - **Klares Feedback:** gesperrter «Anschauen»-Button mit Erklärung für die Rolle «User», Fehlermeldungen direkt bei den Formularfeldern, Bestätigungen nach dem Speichern.
 
 #### 3.4.2. Umsetzung (Technik)
@@ -128,8 +132,9 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
   - `src/lib/server/tmdb.js` – alle TMDB-Aufrufe, Tagesprogramm, Film-Map, Caching.
   - `src/lib/server/session.js` – Profil des eingeloggten Users, Rollen, Username-Login, Profilbild-Upload.
   - `src/hooks.server.js` – erstellt pro Anfrage den Supabase-Client mit Session-Cookies.
-  - Komponenten in `src/lib/components/`: `MovieMap`, `MapSearch`, `MovieCard`, `MovieGrid`, `SearchBar`, `Turnstile`, `Avatar`, `AvatarPicker`, `PageHeader`, `Breadcrumb`, `Logo`, `SegmentedControl` (Auswahl wie Free/DE/EN oder Rollen), `Pager` (Zurück/Weiter), `RoleBadge` (Rollen-Badge).
+  - Komponenten in `src/lib/components/`: `MovieMap`, `MapSearch`, `MovieCard`, `MovieGrid`, `SearchBar`, `Turnstile`, `Avatar`, `AvatarPicker`, `PageHeader`, `Breadcrumb`, `Logo`, `SegmentedControl` (Auswahl wie Free/DE/EN oder Rollen), `Pager` (Zurück/Weiter), `RoleBadge` (Rollen-Badge), `Drawer` (Schublade von links für schmale Bildschirme).
   - `src/app.css` – Farben und Masse als CSS-Variablen sowie globale Klassen: `.glass`, `.btn` (`.btn-primary`, `.btn-ghost`, `.btn-sm`), `.field`, `.input`, `.select`, `.hint`, `.error-text`, `.alert` (`.alert-success`, `.alert-error`). Regel: Wiederkehrendes Markup mit Verhalten wird eine Komponente, reines Styling eine globale Klasse.
+  - Mobile-CSS getrennt vom Desktop-CSS: Mobile-Regeln für die globalen Klassen stehen in `src/mobile.css`, in Seiten und Komponenten in einem eigenen Block `/* ===== Mobile ===== */` am Ende des `<style>`. Breakpoints: 900px (Tablet) und 720px (Handy), notiert in `app.css`. Umgesetzt in [`+page.svelte`](src/routes/+page.svelte#L229-L298) (Carousel mit Punkten, Schublade), [`film/[id]/+page.svelte`](src/routes/film/[id]/+page.svelte#L470-L515) (Reihenfolge per `grid-template-areas`) und [`Drawer.svelte`](src/lib/components/Drawer.svelte). Issue: [#27](https://github.com/nnikolajj/PrototypingProjekt/issues/27).
   - State: lokal mit Svelte-5-Runes (`$state`, `$derived`, `$effect`); keine globalen Stores nötig, der eingeloggte User kommt über `+layout.server.js`.
 - **Daten & Schnittstellen:**
   - **Filmdaten:** werden nicht gespeichert, sondern serverseitig live von der TMDB-API geholt (Sprache `de-DE`, Region `CH`). Der API-Schlüssel liegt nur in `.env` auf dem Server.
