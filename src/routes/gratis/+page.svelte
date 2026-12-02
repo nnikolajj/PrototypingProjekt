@@ -1,6 +1,7 @@
 <script>
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
+	import Pager from '#lib/components/Pager.svelte';
 
 	let { data } = $props();
 	const f = $derived(data.filter);
@@ -39,9 +40,9 @@
 />
 
 <form class="filters glass" method="GET">
-	<label>
+	<label class="field">
 		<span>Genre</span>
-		<select name="genre" value={f.genre ?? ''} onchange={submit}>
+		<select class="select" name="genre" value={f.genre ?? ''} onchange={submit}>
 			<option value="">Alle Genres</option>
 			{#each data.genres as g (g.id)}
 				<option value={g.id}>{g.name}</option>
@@ -49,27 +50,27 @@
 		</select>
 	</label>
 
-	<label>
+	<label class="field">
 		<span>Sterne</span>
-		<select name="sterne" value={f.sterne} onchange={submit}>
+		<select class="select" name="sterne" value={f.sterne} onchange={submit}>
 			{#each data.sterneOptions as n}
 				<option value={n}>{n ? `ab ${n} ★` : 'Alle'}</option>
 			{/each}
 		</select>
 	</label>
 
-	<label>
+	<label class="field">
 		<span>Reviews</span>
-		<select name="reviews" value={f.reviews} onchange={submit}>
+		<select class="select" name="reviews" value={f.reviews} onchange={submit}>
 			{#each data.reviewOptions as n}
 				<option value={n}>{reviewLabel(n)}</option>
 			{/each}
 		</select>
 	</label>
 
-	<label>
+	<label class="field">
 		<span>Sortieren</span>
-		<select name="sort" value={f.sort} onchange={submit}>
+		<select class="select" name="sort" value={f.sort} onchange={submit}>
 			{#each sorts as s (s.value)}
 				<option value={s.value}>{s.label}</option>
 			{/each}
@@ -87,15 +88,7 @@
 {#if data.movies.length}
 	<MovieGrid movies={data.movies} />
 
-	<nav class="pager">
-		{#if f.page > 1}
-			<a class="btn btn-ghost" href={pageHref(f.page - 1)}>‹ Zurück</a>
-		{/if}
-		<span class="muted">Seite {f.page} von {data.totalPages}</span>
-		{#if f.page < data.totalPages}
-			<a class="btn btn-ghost" href={pageHref(f.page + 1)}>Weiter ›</a>
-		{/if}
-	</nav>
+	<Pager page={f.page} totalPages={data.totalPages} href={pageHref} />
 {:else}
 	<p class="empty muted">Keine Gratis-Filme mit diesen Filtern gefunden.</p>
 {/if}
@@ -111,49 +104,9 @@
 		margin-bottom: 1rem;
 	}
 
-	label {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		font-size: 0.8rem;
-		color: var(--text-dim);
-	}
-
-	select {
-		font: inherit;
-		font-size: 0.95rem;
-		color: var(--text);
-		background: rgba(0, 0, 0, 0.3);
-		border: 1px solid var(--glass-border);
-		border-radius: var(--radius-sm);
-		padding: 0.6rem 0.8rem;
-		cursor: pointer;
-		transition:
-			border-color 0.2s,
-			box-shadow 0.2s;
-	}
-
-	select:focus-visible {
-		outline: none;
-		border-color: var(--accent);
-		box-shadow: 0 0 0 4px var(--accent-soft);
-	}
-
-	option {
-		background: #14171f;
-	}
-
 	.count {
 		font-size: 0.85rem;
 		margin: 0 0 1.5rem;
-	}
-
-	.pager {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 1rem;
-		margin-top: 3rem;
 	}
 
 	.empty {
@@ -162,7 +115,6 @@
 	}
 
 	.credit {
-		font-size: 0.75rem;
 		text-align: center;
 		margin-top: 2rem;
 	}

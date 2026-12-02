@@ -1,6 +1,7 @@
 <script>
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
+	import Pager from '#lib/components/Pager.svelte';
 
 	let { data } = $props();
 </script>
@@ -19,22 +20,4 @@
 
 <MovieGrid movies={data.movies} />
 
-<nav class="pager">
-	{#if data.page > 1}
-		<a class="btn btn-ghost" href="?seite={data.page - 1}">‹ Zurück</a>
-	{/if}
-	<span class="muted">Seite {data.page} von {data.totalPages}</span>
-	{#if data.page < data.totalPages}
-		<a class="btn btn-ghost" href="?seite={data.page + 1}">Weiter ›</a>
-	{/if}
-</nav>
-
-<style>
-	.pager {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 1rem;
-		margin-top: 3rem;
-	}
-</style>
+<Pager page={data.page} totalPages={data.totalPages} />
