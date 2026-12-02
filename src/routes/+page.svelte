@@ -78,8 +78,8 @@
 				Heutige Auswahl <span class="pill">{today}</span>
 			</h2>
 			<ol class="picks" bind:this={picksEl} onscroll={onPicksScroll}>
-				{#each data.picks as movie (movie.id)}
-					<li class="slot">
+				{#each data.picks as movie, i (movie.id)}
+					<li class="slot" class:current={i === active}>
 						<div class="slot-head">
 							<span class="genre">{movie.genre}</span>
 						</div>
@@ -256,11 +256,11 @@
 		.picks {
 			grid-template-columns: none;
 			grid-auto-flow: column;
-			grid-auto-columns: 62vw;
-			gap: 1rem;
+			grid-auto-columns: 66vw;
+			gap: 0;
 			overflow-x: auto;
 			scroll-snap-type: x mandatory;
-			padding-inline: 19vw;
+			padding-inline: 17vw;
 			margin-inline: -1rem;
 			scrollbar-width: none;
 		}
@@ -269,6 +269,15 @@
 		}
 		.slot {
 			scroll-snap-align: center;
+			transform: scale(0.86);
+			opacity: 0.5;
+			transition:
+				transform 0.3s ease,
+				opacity 0.3s ease;
+		}
+		.slot.current {
+			transform: none;
+			opacity: 1;
 		}
 		.dots {
 			display: flex;

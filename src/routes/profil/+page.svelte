@@ -128,4 +128,30 @@
 	.note {
 		max-width: 680px;
 	}
+
+	/* ===== Mobile ===== */
+	@media (max-width: 720px) {
+		.card {
+			padding: 1.25rem;
+		}
+		.view {
+			flex-direction: column;
+			text-align: center;
+			gap: 1rem;
+		}
+		.info {
+			min-width: 0;
+		}
+		.actions {
+			width: 100%;
+			flex-direction: column;
+		}
+		.actions .btn,
+		.actions form {
+			width: 100%;
+		}
+		.row .btn {
+			flex: 1;
+		}
+	}
 </style>
