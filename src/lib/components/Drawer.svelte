@@ -7,27 +7,56 @@
 	let open = $state(false);
 	/** @type {HTMLButtonElement | undefined} */
 	let closeBtn = $state();
+	/** @type {HTMLButtonElement | undefined} */
+	let triggerBtn = $state();
+	/** @type {HTMLElement | undefined} */
+	let panel = $state();
 
 	afterNavigate(() => (open = false));
 
 	$effect(() => {
 		if (open) requestAnimationFrame(() => closeBtn?.focus());
 	});
+
+	function close() {
+		open = false;
+		triggerBtn?.focus();
+	}
+
+	/** @param {KeyboardEvent} e */
+	function onKeydown(e) {
+		if (!open) return;
+		if (e.key === 'Escape') return close();
+		if (e.key !== 'Tab' || !panel) return;
+		const items = /** @type {HTMLElement[]} */ ([...panel.querySelectorAll('a[href], button')]);
+		const first = items[0];
+		const last = items[items.length - 1];
+		if (e.shiftKey && document.activeElement === first) {
+			e.preventDefault();
+			last.focus();
+		} else if (!e.shiftKey && document.activeElement === last) {
+			e.preventDefault();
+			first.focus();
+		} else if (!panel.contains(document.activeElement)) {
+			e.preventDefault();
+			first.focus();
+		}
+	}
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onkeydown={onKeydown} />
 
-<button class="btn btn-ghost trigger" aria-expanded={open} onclick={() => (open = true)}>
+<button bind:this={triggerBtn} class="btn btn-ghost trigger" aria-expanded={open} onclick={() => (open = true)}>
 	<span aria-hidden="true">{icon}</span>
 	{label}
 </button>
 
-<button class="backdrop" class:open tabindex="-1" aria-label="Schliessen" onclick={() => (open = false)}></button>
+<button class="backdrop" class:open tabindex="-1" aria-label="Schliessen" onclick={close}></button>
 
-<aside class="panel" class:open aria-label={label}>
+<aside bind:this={panel} class="panel" class:open aria-label={label} role={open ? 'dialog' : undefined} aria-modal={open ? 'true' : undefined}>
 	<div class="panel-head">
 		<strong>{label}</strong>
-		<button bind:this={closeBtn} class="close" aria-label="Schliessen" onclick={() => (open = false)}>✕</button>
+		<button bind:this={closeBtn} class="close" aria-label="Schliessen" onclick={close}>✕</button>
 	</div>
 	{@render children()}
 </aside>
@@ -86,6 +115,9 @@
 		.panel.open {
 			transform: none;
 			visibility: visible;
+			transition:
+				transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+				visibility 0s;
 		}
 
 		.panel-head {
