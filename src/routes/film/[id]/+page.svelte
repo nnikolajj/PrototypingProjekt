@@ -7,14 +7,10 @@
 	let { data } = $props();
 	const m = $derived(data.movie);
 	const genre = $derived(m.genres[0]);
-	const watchHref = $derived(
-		data.user ? `/film/${m.id}/anschauen` : `/login?weiter=/film/${m.id}/anschauen`
-	);
 	// Friends und Admins dürfen alles schauen; normale User nur Gratis-Filme.
 	const canWatchAll = $derived(!!data.user && ['friend', 'admin'].includes(data.user.role));
 	const isUser = $derived(!!data.user && !canWatchAll);
 
-	// Auswahl unter dem Button (nur Friend/Admin): Free = Gratis-Seite, DE = Anschauen-Seite, EN folgt später
 	const versions = [
 		{ value: 'free', label: 'Free' },
 		{ value: 'de', label: 'DE' },
@@ -22,7 +18,12 @@
 	];
 	let version = $state('de');
 	/** @param {string} value */
-	const versionDisabled = (value) => (value === 'free' && !data.gratisLink) || value === 'en';
+	const versionDisabled = (value) => value === 'free' && !data.gratisLink;
+
+	const watchHref = $derived.by(() => {
+		const ziel = `/film/${m.id}/anschauen${version === 'en' ? '?sprache=en' : ''}`;
+		return data.user ? ziel : `/login?weiter=${encodeURIComponent(ziel)}`;
+	});
 
 	// Film-Map: wird erst beim Aufklappen geladen (spart ~17 TMDB-Anfragen pro Seitenaufruf)
 	let mapOpen = $state(false);
@@ -113,14 +114,25 @@
 				▶ Gratis anschauen <span aria-hidden="true">↗</span>
 			</a>
 			<p class="watch-note">Gratis bei Streaming-Anbietern (Übersicht von TMDB).</p>
-		{:else if isUser}
+
+		{:else if version === 'en'}
+				<a
+			class="btn btn-primary watch"
+			href={`https://bingeapi.st/embed/movie/${m.id}?color=3b82f6&theme=dark`}
+			target="_blank"
+			rel="noreferrer"
+		>
+			▶ Auf Englisch schauen <span aria-hidden="true">↗</span>
+		</a>
+		{:else if isUser && version === 'de'}
 			<button class="btn btn-primary watch" disabled aria-describedby="watch-note">
-				▶ Anschauen <span aria-hidden="true">☆</span>
+				▶ digga <span aria-hidden="true">☆</span>
 			</button>
 		{:else if canWatchAll && version === 'free' && data.gratisLink}
 			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
 				▶ Gratis anschauen <span aria-hidden="true">↗</span>
 			</a>
+
 		{:else}
 			<a href={watchHref} class="btn btn-primary watch">▶ Anschauen <span aria-hidden="true">☆</span></a>
 		{/if}

@@ -48,13 +48,8 @@
 		💡 {lightsOff ? 'Licht an' : 'Licht aus'}
 	</button>
 </div>
-
 <div class="player glass" class:spot={lightsOff}>
-	{#if m.trailerKey}
-		<VoePlayer src={data.stream} />
-	{:else if m.backdrop}
-		<img src={img(m.backdrop, 'w1280')} alt="" />
-	{/if}
+	<VoePlayer src={data.stream} />
 </div>
 
 <section class="where glass">
@@ -126,7 +121,6 @@
 		box-shadow: 0 0 80px rgba(10, 132, 255, 0.12);
 	}
 
-	.player iframe,
 	.player img {
 		width: 100%;
 		height: 100%;
