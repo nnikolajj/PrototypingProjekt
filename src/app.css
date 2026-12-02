@@ -1,4 +1,6 @@
 :root {
+	/* Breakpoints (in @media nicht als Variable nutzbar): Tablet 900px, Handy 720px.
+	   Mobile-Regeln stehen in src/mobile.css bzw. am Ende jedes <style> unter "Mobile". */
 	--bg: #0d1017;
 	--bg-elev: #141924;
 	--glass: rgba(255, 255, 255, 0.06);

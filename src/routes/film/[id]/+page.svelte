@@ -70,10 +70,12 @@
 	]}
 />
 
-<h1 class="title">{m.title}</h1>
-{#if m.tagline}<p class="tagline">{m.tagline}</p>{/if}
-
 <div class="main">
+	<div class="head">
+		<h1 class="title">{m.title}</h1>
+		{#if m.tagline}<p class="tagline">{m.tagline}</p>{/if}
+	</div>
+
 	<div class="poster">
 		{#if m.poster}
 			<img src={img(m.poster, 'w500')} alt="Poster: {m.title}" />
@@ -230,9 +232,27 @@
 	.main {
 		display: grid;
 		grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1.2fr);
+		grid-template-areas:
+			'head head head'
+			'poster infos trailer';
 		gap: 1.75rem;
-		margin-top: 2rem;
 		align-items: start;
+	}
+
+	.head {
+		grid-area: head;
+	}
+
+	.poster {
+		grid-area: poster;
+	}
+
+	.infos {
+		grid-area: infos;
+	}
+
+	.trailer {
+		grid-area: trailer;
 	}
 
 	.poster img {
@@ -447,21 +467,50 @@
 		object-fit: cover;
 	}
 
+	/* ===== Mobile ===== */
 	@media (max-width: 1000px) {
 		.main {
-			grid-template-columns: 200px 1fr;
-		}
-		.trailer {
-			grid-column: 1 / -1;
+			grid-template-columns: 200px minmax(0, 1fr);
+			grid-template-areas:
+				'head head'
+				'poster infos'
+				'trailer trailer';
 		}
 	}
 
-	@media (max-width: 600px) {
+	@media (max-width: 720px) {
 		.main {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'poster' 'head' 'infos' 'trailer';
+			gap: 1.25rem;
 		}
 		.poster {
-			max-width: 220px;
+			width: min(240px, 70%);
+			justify-self: center;
+		}
+		.head {
+			text-align: center;
+		}
+		.infos {
+			padding: 1.15rem;
+		}
+		.block,
+		.map-panel {
+			margin-top: 2.25rem;
+		}
+		.cast {
+			grid-template-columns: none;
+			grid-auto-flow: column;
+			grid-auto-columns: 96px;
+			overflow-x: auto;
+			scroll-snap-type: x proximity;
+			padding-bottom: 0.5rem;
+		}
+		.person {
+			scroll-snap-align: start;
+		}
+		.map-skeleton {
+			height: 320px;
 		}
 	}
 </style>

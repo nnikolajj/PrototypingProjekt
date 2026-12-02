@@ -1,0 +1,12 @@
+/* Mobile-Regeln für die globalen Klassen aus app.css */
+
+@media (max-width: 720px) {
+	.container {
+		width: calc(100% - 2rem);
+	}
+
+	.section-title {
+		font-size: 1.2rem;
+		flex-wrap: wrap;
+	}
+}
