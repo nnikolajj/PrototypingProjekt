@@ -126,7 +126,7 @@
 		</a>
 		{:else if isUser && version === 'de'}
 			<button class="btn btn-primary watch" disabled aria-describedby="watch-note">
-				▶ digga <span aria-hidden="true">☆</span>
+				▶ Anschauen <span aria-hidden="true">☆</span>
 			</button>
 		{:else if canWatchAll && version === 'free' && data.gratisLink}
 			<a href={data.gratisLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary watch">
