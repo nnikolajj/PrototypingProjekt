@@ -42,7 +42,7 @@ async function findFilmLink(supabase, id) {
 export async function load({ params, locals, url }) {
 	if (!/^\d+$/.test(params.id)) error(404, 'Film nicht gefunden');
 	const profile = await getCurrentProfile(locals);
-	if (!profile) redirect(303, `/login?weiter=${encodeURIComponent(url.pathname)}`);
+	if (!profile) redirect(303, `/login?weiter=${encodeURIComponent(url.pathname + url.search)}`);
 	if (!canWatch(profile.role)) redirect(303, `/film/${params.id}`);
 
 	const m = await movie(params.id);

@@ -10,6 +10,9 @@
     let hls;
     if (Hls.isSupported()) {
       hls = new Hls();
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        hls.currentLevel = hls.levels.length - 1;
+      });
       hls.loadSource(proxied);
       hls.attachMedia(video);
     } else {
