@@ -3,9 +3,24 @@
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
 	import MovieMap from '#lib/components/MovieMap.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
+	import StarRating from '#lib/components/StarRating.svelte';
+	import { enhance } from '$app/forms';
 	import { img } from '#lib/tmdb-image.js';
 
-	let { data } = $props();
+	let { data, form } = $props();
+
+	const watched = $derived(!!data.status?.watched_at);
+	const listed = $derived(!!data.status?.on_watchlist);
+	let saving = $state(false);
+
+	/** @type {import('$app/forms').SubmitFunction} */
+	const submitList = () => {
+		saving = true;
+		return async ({ update }) => {
+			await update({ reset: false });
+			saving = false;
+		};
+	};
 	const m = $derived(data.movie);
 	const genre = $derived(m.genres[0]);
 	// Friends und Admins dürfen alles schauen; normale User nur Gratis-Filme.
@@ -80,6 +95,29 @@
 		{#if m.poster}
 			<img src={img(m.poster, 'w500')} alt="Poster: {m.title}" />
 		{/if}
+		<div class="mine">
+			{#if data.user}
+				<form method="POST" use:enhance={submitList}>
+					<div class="btn-group" role="group" aria-label="Meine Listen">
+						<button formaction="?/gesehen" class:on={watched} aria-pressed={watched} disabled={saving}>
+							<span aria-hidden="true">{watched ? '✓' : '○'}</span> Gesehen
+						</button>
+						<button formaction="?/merken" class:on={listed} aria-pressed={listed} disabled={saving}>
+							<span aria-hidden="true">{listed ? '★' : '☆'}</span> Merkliste
+						</button>
+					</div>
+					{#if watched}
+						<div class="mine-rating">
+							<span class="muted">Deine Bewertung</span>
+							<StarRating value={data.status?.rating ?? null} action="?/bewerten" disabled={saving} />
+						</div>
+					{/if}
+				</form>
+				{#if form?.message}<p class="error-text" role="alert">{form.message}</p>{/if}
+			{:else}
+				<a class="btn btn-ghost btn-sm login" href="/login?weiter=/film/{m.id}">Anmelden, um Filme zu merken</a>
+			{/if}
+		</div>
 	</div>
 
 	<section class="infos glass">
@@ -99,6 +137,7 @@
 			</dd>
 		</dl>
 		{#if m.overview}<p class="overview">{m.overview}</p>{/if}
+
 	</section>
 
 	<section class="trailer">
@@ -296,6 +335,70 @@
 		line-height: 1.6;
 		margin: 1.25rem 0 0;
 		color: #d4d4d8;
+	}
+
+	.mine {
+		margin-top: 1rem;
+	}
+
+	.btn-group {
+		display: flex;
+		border: 1px solid var(--glass-border);
+		border-radius: 999px;
+		overflow: hidden;
+		background: var(--glass);
+	}
+
+	.btn-group button {
+		flex: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		padding: 0.6rem 0.5rem;
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background 0.2s;
+	}
+
+	.btn-group button + button {
+		border-left: 1px solid var(--glass-border);
+	}
+
+	.btn-group button:hover {
+		background: var(--glass-strong);
+	}
+
+	.btn-group button.on {
+		background: var(--accent-soft);
+		color: #fff;
+	}
+
+	.btn-group button:disabled {
+		cursor: progress;
+	}
+
+	.mine-rating {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 0.85rem;
+		font-size: 0.85rem;
+	}
+
+	.mine .error-text {
+		margin: 0.5rem 0 0;
+		font-size: 0.85rem;
+	}
+
+	.login {
+		width: 100%;
 	}
 
 	.video {

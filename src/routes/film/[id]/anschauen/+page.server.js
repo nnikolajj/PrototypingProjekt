@@ -1,6 +1,7 @@
 import { error, redirect, json } from '@sveltejs/kit';
 import { movie } from '#lib/server/tmdb.js';
 import { getCurrentProfile, canWatch } from '#lib/server/session.js';
+import { markWatched } from '#lib/server/lists.js';
 
 import { extractVoe } from '#lib/server/voe.ts';
 
@@ -83,6 +84,7 @@ export async function load({ params, locals, url }) {
 	if (!canWatch(profile.role)) redirect(303, `/film/${params.id}`);
 
 	const m = await movie(params.id);
+	await markWatched(locals.supabase, profile.id, { id: m.id, title: m.title, poster: m.poster, year: m.year });
 	const filmId = await findFilmId(locals.supabase, [m.title, m.originalTitle]);
 	const filmLink = await findFilmLink(locals.supabase, filmId)
 

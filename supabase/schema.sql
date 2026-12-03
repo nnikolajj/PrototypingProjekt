@@ -162,3 +162,49 @@ create policy "Filme lesen (Friend/Admin)" on public."Filme"
 			where id = (select auth.uid()) and role in ('friend', 'admin')
 		)
 	);
+
+-- ─────────────────────────────────────────────────────────────
+-- Eigene Filmlisten: gesehen, Merkliste, Bewertung (1–5), Top 10
+-- Titel/Poster/Jahr werden mitgespeichert, damit das Profil ohne TMDB auskommt.
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.user_movies (
+	user_id uuid not null references public.profiles (id) on delete cascade,
+	movie_id integer not null check (movie_id > 0),
+	title text not null check (char_length(title) between 1 and 300),
+	poster text,
+	year text,
+	watched_at timestamptz,
+	on_watchlist boolean not null default false,
+	rating smallint check (rating between 1 and 5),
+	top_rank smallint check (top_rank between 1 and 10),
+	created_at timestamptz not null default now(),
+	primary key (user_id, movie_id),
+	constraint user_movies_top_rank_key unique (user_id, top_rank) deferrable initially deferred,
+	constraint user_movies_rating_needs_watched check (rating is null or watched_at is not null),
+	constraint user_movies_top_needs_watched check (top_rank is null or watched_at is not null)
+);
+
+alter table public.user_movies enable row level security;
+
+revoke all on public.user_movies from anon;
+
+create policy "User lesen eigene Filmlisten"
+	on public.user_movies for select
+	to authenticated
+	using ((select auth.uid()) = user_id);
+
+create policy "User legen eigene Einträge an"
+	on public.user_movies for insert
+	to authenticated
+	with check ((select auth.uid()) = user_id);
+
+create policy "User ändern eigene Einträge"
+	on public.user_movies for update
+	to authenticated
+	using ((select auth.uid()) = user_id)
+	with check ((select auth.uid()) = user_id);
+
+create policy "User löschen eigene Einträge"
+	on public.user_movies for delete
+	to authenticated
+	using ((select auth.uid()) = user_id);
