@@ -9,7 +9,7 @@ export async function POST({ request, locals }) {
 	const body = await request.json().catch(() => null);
 	const id = Number(body?.id);
 	const title = typeof body?.title === 'string' ? body.title.trim().slice(0, 300) : '';
-	if (!Number.isInteger(id) || id <= 0 || !title || typeof body.on !== 'boolean') {
+	if (!Number.isInteger(id) || id <= 0 || !title || typeof body?.on !== 'boolean') {
 		error(400, 'Ungültige Angaben');
 	}
 	const poster = typeof body.poster === 'string' ? body.poster : null;
