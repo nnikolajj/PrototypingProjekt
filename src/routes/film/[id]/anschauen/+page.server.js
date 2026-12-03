@@ -4,26 +4,63 @@ import { getCurrentProfile, canWatch } from '#lib/server/session.js';
 
 import { extractVoe } from '#lib/server/voe.ts';
 
-/**
- * Sucht den Film in der Tabelle "Filme" über den Titel (Gross-/Kleinschreibung egal)
- * und gibt dessen id zurück, oder null, wenn kein Eintrag passt.
- * @param {import('@supabase/supabase-js').SupabaseClient} supabase
- * @param {string[]} titles Titel in Suchreihenfolge (z.B. deutsch, dann Original)
- */
-async function findFilmId(supabase, titles) {
-	const variants = titles.filter(Boolean).flatMap((t) => [t, t.replace(/\s*:\s+/g, ' - ')]);
-	for (const title of new Set(variants)) {
-		// % und _ sind bei ilike Platzhalter – escapen, damit exakt gesucht wird
-		const exact = title.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+const escLike = (s) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function titleVariants(titles) {
+	const out = new Set();
+	for (const raw of titles.filter(Boolean)) {
+		const t = raw.trim().replace(/\s*[–—]\s*/g, ' - '); // Gedankenstriche vereinheitlichen
+		out.add(t);
+		out.add(t.replace(/\s*:\s+/g, ' - ')); // "A: B" -> "A - B"
+		out.add(t.replace(/\s+-\s+/g, ': ')); // "A - B" -> "A: B"
+	}
+	return [...out];
+}
+
+async function findFilmId(supabase, titles, tmdbId = null) {
+	if (tmdbId) {
 		const { data } = await supabase
 			.from('Filme')
 			.select('id')
-			.ilike('titel', exact)
+			.eq('tmdb_id', tmdbId)
 			.order('id')
 			.limit(1)
 			.maybeSingle();
 		if (data) return data.id;
 	}
+
+	const variants = titleVariants(titles);
+
+	// 2. Exakter Titel (case-insensitive)
+	for (const title of variants) {
+		const { data } = await supabase
+			.from('Filme')
+			.select('id')
+			.ilike('titel', escLike(title))
+			.order('id')
+			.limit(1)
+			.maybeSingle();
+		if (data) return data.id;
+	}
+
+	// 3. Wenn nicht ganz übereinstimmt
+	for (const title of variants) {
+		const m = title.match(/^(.+?)\s*[-:]\s+(.+)$/);
+		if (!m) continue;
+		const [, main, sub] = m;
+		const { data } = await supabase
+			.from('Filme')
+			.select('id, titel')
+			.ilike('titel', `${escLike(main)}%${escLike(sub)}`)
+			.order('id')
+			.limit(10);
+		const re = new RegExp(`^${escRe(main)}(\\s+\\d{1,2})?\\s*[-:–]\\s+${escRe(sub)}$`, 'i');
+		const hit = data?.find((r) => re.test(r.titel));
+		if (hit) return hit.id;
+	}
+
 	return null;
 }
 
