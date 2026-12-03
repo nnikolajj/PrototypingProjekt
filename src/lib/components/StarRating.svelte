@@ -52,7 +52,7 @@
 	}
 
 	.star.on {
-		color: #fbbf24;
+		color: var(--gold);
 		-webkit-text-stroke: 0;
 	}
 

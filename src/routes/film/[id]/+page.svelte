@@ -341,48 +341,6 @@
 		margin-top: 1rem;
 	}
 
-	.btn-group {
-		display: flex;
-		border: 1px solid var(--glass-border);
-		border-radius: 999px;
-		overflow: hidden;
-		background: var(--glass);
-	}
-
-	.btn-group button {
-		flex: 1;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0.6rem 0.5rem;
-		border: 0;
-		background: none;
-		color: var(--text);
-		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: background 0.2s;
-	}
-
-	.btn-group button + button {
-		border-left: 1px solid var(--glass-border);
-	}
-
-	.btn-group button:hover {
-		background: var(--glass-strong);
-	}
-
-	.btn-group button.on {
-		background: var(--accent-soft);
-		color: #fff;
-	}
-
-	.btn-group button:disabled {
-		cursor: progress;
-	}
-
 	.mine-rating {
 		display: flex;
 		flex-direction: column;

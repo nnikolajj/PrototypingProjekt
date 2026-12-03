@@ -37,9 +37,9 @@
 			{:else}
 				<div class="placeholder">🎬</div>
 			{/if}
-			{#if rank}<span class="rank">{rank}</span>{/if}
+			{#if rank}<span class="badge rank">{rank}</span>{/if}
 			{#if movie.rating}
-				<span class="rating">★ {movie.rating.toFixed(1)}</span>
+				<span class="badge rating">★ {movie.rating.toFixed(1)}</span>
 			{/if}
 		</div>
 		<div class="meta">
@@ -49,7 +49,7 @@
 	</a>
 	{#if page.data.user}
 		<button
-			class="fav"
+			class="badge fav"
 			class:on={listed}
 			aria-pressed={listed}
 			aria-label="{movie.title} {listed ? 'von der Merkliste nehmen' : 'auf die Merkliste'}"
@@ -74,12 +74,8 @@
 		place-items: center;
 		width: 34px;
 		height: 34px;
+		padding: 0;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		background: rgba(0, 0, 0, 0.55);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
-		color: #fff;
 		font-size: 1.05rem;
 		line-height: 1;
 		cursor: pointer;
@@ -93,7 +89,7 @@
 	}
 
 	.fav.on {
-		color: #fbbf24;
+		color: var(--gold);
 	}
 
 	.fav:disabled {
@@ -162,14 +158,6 @@
 	.rating,
 	.rank {
 		position: absolute;
-		font-size: 0.75rem;
-		font-weight: 600;
-		padding: 0.25rem 0.55rem;
-		border-radius: 999px;
-		background: rgba(0, 0, 0, 0.55);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
-		border: 1px solid rgba(255, 255, 255, 0.15);
 	}
 
 	.rating {

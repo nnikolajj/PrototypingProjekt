@@ -12,6 +12,7 @@
 	--accent: #0a84ff;
 	--accent-soft: rgba(10, 132, 255, 0.18);
 	--accent-glow: rgba(10, 132, 255, 0.45);
+	--gold: #fbbf24;
 	--radius: 20px;
 	--radius-sm: 12px;
 	--blur: blur(24px) saturate(160%);
@@ -153,6 +154,62 @@ img {
 	background: var(--accent-soft);
 	color: #6cb6ff;
 	border: 1px solid rgba(10, 132, 255, 0.35);
+}
+
+/* Dunkle Glas-Plakette über Bildern (Bewertung, Rang, Merk-Stern) */
+.badge {
+	font-size: 0.75rem;
+	font-weight: 600;
+	padding: 0.25rem 0.55rem;
+	border-radius: 999px;
+	color: var(--text);
+	background: rgba(0, 0, 0, 0.55);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Zusammenhängende Knöpfe in einer Pille, z.B. "Gesehen | Merkliste" */
+.btn-group {
+	display: flex;
+	border: 1px solid var(--glass-border);
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--glass);
+}
+
+.btn-group > button {
+	flex: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.6rem 0.5rem;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.btn-group > button + button {
+	border-left: 1px solid var(--glass-border);
+}
+
+.btn-group > button:hover {
+	background: var(--glass-strong);
+}
+
+.btn-group > button.on {
+	background: var(--accent-soft);
+	color: #fff;
+}
+
+.btn-group > button:disabled {
+	cursor: progress;
 }
 
 .container {
