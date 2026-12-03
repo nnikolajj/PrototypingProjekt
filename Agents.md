@@ -10,6 +10,7 @@
 - Führe passende Prüfungen aus und behebe durch deine Änderungen verursachte Fehler. Für dieses Projekt sind `npm run check` und `npm run build` verfügbar.
 - Erfinde keine Anforderungen oder Issue-Nummern. Melde Einschränkungen und fehlgeschlagene Prüfungen klar.
 - Lege keine Zugangsdaten, Tokens oder sonstige Geheimnisse in Dateien, Commits oder Logs ab.
+- Falls es gibt nimm bereits existierende css komponente oder schreibe selber welche
 
 ## Planung vor der Umsetzung
 - Erstelle vor jeder Änderung an Dateien, an der Datenbank oder an Einstellungen zuerst einen Plan und warte auf die ausdrückliche Zustimmung. Ohne Zustimmung wird nichts umgesetzt.
