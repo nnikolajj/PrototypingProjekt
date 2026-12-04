@@ -10,7 +10,14 @@
 - Führe passende Prüfungen aus und behebe durch deine Änderungen verursachte Fehler. Für dieses Projekt sind `npm run check` und `npm run build` verfügbar.
 - Erfinde keine Anforderungen oder Issue-Nummern. Melde Einschränkungen und fehlgeschlagene Prüfungen klar.
 - Lege keine Zugangsdaten, Tokens oder sonstige Geheimnisse in Dateien, Commits oder Logs ab.
-- Falls es gibt nimm bereits existierende css komponente oder schreibe selber welche
+
+## CSS
+- Prüfe zuerst, ob es in `src/app.css` schon eine passende Klasse gibt (z.B. `.btn`, `.pill`, `.glass`, `.input`, `.alert`), und verwende sie, statt Styles neu zu schreiben.
+- **Global in `src/app.css`:** Farben, Abstände, Radien und Schatten als CSS-Variablen in `:root` sowie wiederverwendbare Bausteine. Faustregel: Was an zwei oder mehr Stellen vorkommt oder ein allgemeiner Baustein ist (Button, Badge, Karte, Formularfeld), gehört global.
+- **In der Komponente (`<style>` der `.svelte`-Datei):** Layout, Positionierung und alles, was nur dort vorkommt. Svelte begrenzt diese Styles automatisch auf die Komponente.
+- Keine festen Farbwerte in Komponenten, wenn es dafür eine Variable gibt oder geben sollte. Fehlt eine, lege sie in `:root` an.
+- Mobile-Regeln stehen in der Komponente am Ende des `<style>` in einem Block `/* ===== Mobile ===== */`, seitenübergreifende Mobile-Regeln in `src/mobile.css`. Breakpoints: 900px (Tablet) und 720px (Handy).
+- Keine Inline-Styles (`style="…"`), ausser für Werte, die zur Laufzeit berechnet werden.
 
 ## Planung vor der Umsetzung
 - Erstelle vor jeder Änderung an Dateien, an der Datenbank oder an Einstellungen zuerst einen Plan und warte auf die ausdrückliche Zustimmung. Ohne Zustimmung wird nichts umgesetzt.
