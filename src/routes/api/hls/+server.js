@@ -1,8 +1,19 @@
 import { error } from '@sveltejs/kit';
+import { getCurrentProfile, canWatch } from '#lib/server/session.js';
+import { isValidKey } from '#lib/server/keys.js';
 
 const ALLOWED = /(^|\.)cloudwindow-route\.com$/;
 
-export async function GET({ url, request }) {
+export async function GET({ url, request, locals }) {
+  // Zugriff nur mit gültigem Stream-Schlüssel (externe Player) oder als eingeloggter Friend/Admin
+  const key = url.searchParams.get('key');
+  if (key) {
+    if (!(await isValidKey(key))) error(403, 'Ungültiger Schlüssel');
+  } else {
+    const profile = await getCurrentProfile(locals);
+    if (!profile || !canWatch(profile.role)) error(403, 'Kein Zugriff');
+  }
+
   let target;
   try {
     target = new URL(url.searchParams.get('u') ?? '');
@@ -24,7 +35,9 @@ export async function GET({ url, request }) {
   const isPlaylist = target.pathname.endsWith('.m3u8') || type.includes('mpegurl');
 
   if (isPlaylist) {
-    const proxy = (u) => '/api/hls?u=' + encodeURIComponent(new URL(u, target).href);
+    /** @param {string} u */
+    const proxy = (u) =>
+      '/api/hls?u=' + encodeURIComponent(new URL(u, target).href) + (key ? '&key=' + encodeURIComponent(key) : '');
     const text = await upstream.text();
     const out = text
       .split('\n')
