@@ -85,5 +85,6 @@ export async function watchlistIds(supabase, userId) {
 export async function markWatched(supabase, userId, movie) {
 	const status = await movieStatus(supabase, userId, movie.id);
 	if (status?.watched_at) return;
-	await saveMovie(supabase, userId, movie, { watched_at: new Date().toISOString() });
+	const err = await saveMovie(supabase, userId, movie, { watched_at: new Date().toISOString() });
+	if (err) console.error('Als gesehen markieren fehlgeschlagen:', err);
 }

@@ -179,7 +179,7 @@
 			</a>
 
 		{:else}
-			<a href={watchHref} class="btn btn-primary watch">▶ Anschauen <span aria-hidden="true">☆</span></a>
+			<a href={watchHref} class="btn btn-primary watch" data-sveltekit-preload-data="off">▶ Anschauen <span aria-hidden="true">☆</span></a>
 		{/if}
 
 		{#if canWatchAll}
