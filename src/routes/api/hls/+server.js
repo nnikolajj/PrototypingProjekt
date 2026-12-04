@@ -28,7 +28,21 @@ export async function GET({ url, request, locals }) {
   const range = request.headers.get('range');
   if (range) headers.set('Range', range);
 
-  const upstream = await fetch(target, { headers });
+  // VOE lehnt manche Abrufe von Cloudflare zufällig mit 403 ab (wechselnde Server-IP).
+  // Deshalb bei 403/5xx bis zu 4 Mal versuchen, jeder Versuch kann über eine andere IP laufen.
+  /** @type {Response | undefined} */
+  let upstream;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 150 * attempt));
+    try {
+      upstream = await fetch(target, { headers });
+    } catch {
+      continue;
+    }
+    if (upstream.ok || (upstream.status !== 403 && upstream.status < 500)) break;
+    await upstream.body?.cancel();
+  }
+  if (!upstream) error(502, 'Upstream nicht erreichbar');
   if (!upstream.ok) error(upstream.status, 'Upstream-Fehler');
 
   const type = upstream.headers.get('content-type') ?? '';
