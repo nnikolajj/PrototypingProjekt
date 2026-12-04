@@ -208,3 +208,22 @@ create policy "User löschen eigene Einträge"
 	on public.user_movies for delete
 	to authenticated
 	using ((select auth.uid()) = user_id);
+
+-- ─────────────────────────────────────────────────────────────
+-- Stream-Schlüssel für externe Player (z.B. Jarvis), die sich nicht einloggen können.
+-- Kein Zugriff für anon/authenticated: gelesen wird nur serverseitig mit dem service_role-Key.
+-- Neuer Schlüssel: insert into public.stream_keys (name) values ('Name') returning key;
+-- Sperren:         update public.stream_keys set active = false where name = 'Name';
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.stream_keys (
+	id uuid primary key default gen_random_uuid(),
+	key text not null unique
+		default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+	name text not null,
+	active boolean not null default true,
+	created_at timestamptz not null default now()
+);
+
+alter table public.stream_keys enable row level security;
+
+revoke all on public.stream_keys from anon, authenticated;
