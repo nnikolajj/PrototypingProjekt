@@ -1,10 +1,15 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { getCurrentProfile, canWatch } from '#lib/server/session.js';
 import { isValidKey } from '#lib/server/keys.js';
 
 const ALLOWED = /(^|\.)cloudwindow-route\.com$/;
 
+/** Maximale Anzahl Weiterleitungen (Wiederholungen) bei einem Fehler von VOE. */
+const MAX_HOPS = 10;
+
 export async function GET({ url, request, locals }) {
+  const hop = Math.min(Math.max(Number(url.searchParams.get('r')) || 0, 0), MAX_HOPS);
+
   // Zugriff nur mit gültigem Stream-Schlüssel (externe Player) oder als eingeloggter Friend/Admin
   const key = url.searchParams.get('key');
   if (key) {
@@ -29,18 +34,23 @@ export async function GET({ url, request, locals }) {
   if (range) headers.set('Range', range);
 
   // VOE lehnt manche Abrufe von Cloudflare zufällig mit 403 ab (wechselnde Server-IP).
-  // Deshalb bei 403/5xx bis zu 4 Mal versuchen, jeder Versuch kann über eine andere IP laufen.
+  // Wiederholungen innerhalb derselben Anfrage laufen über dieselbe IP und helfen nicht.
+  // Deshalb leiten wir bei 403/5xx auf uns selbst weiter: Jede neue Anfrage kann über eine
+  // andere IP laufen. Player wie VLC oder Jarvis folgen der Weiterleitung automatisch.
   /** @type {Response | undefined} */
   let upstream;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt) await new Promise((r) => setTimeout(r, 150 * attempt));
-    try {
-      upstream = await fetch(target, { headers });
-    } catch {
-      continue;
+  try {
+    upstream = await fetch(target, { headers });
+  } catch {
+    upstream = undefined;
+  }
+  if (!upstream || upstream.status === 403 || upstream.status >= 500) {
+    await upstream?.body?.cancel();
+    if (hop < MAX_HOPS) {
+      const next = new URL(url);
+      next.searchParams.set('r', String(hop + 1));
+      redirect(307, next.pathname + next.search);
     }
-    if (upstream.ok || (upstream.status !== 403 && upstream.status < 500)) break;
-    await upstream.body?.cancel();
   }
   if (!upstream) error(502, 'Upstream nicht erreichbar');
   if (!upstream.ok) error(upstream.status, 'Upstream-Fehler');
