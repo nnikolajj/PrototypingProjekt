@@ -88,3 +88,43 @@ export async function markWatched(supabase, userId, movie) {
 	const err = await saveMovie(supabase, userId, movie, { watched_at: new Date().toISOString() });
 	if (err) console.error('Als gesehen markieren fehlgeschlagen:', err);
 }
+
+/**
+ * Merkliste, Gesehen-Liste und Top 10 des Users für das Profil.
+ * @param {App.Locals['supabase']} supabase
+ * @param {string} userId
+ */
+export async function myLists(supabase, userId) {
+	const { data } = await supabase
+		.from('user_movies')
+		.select('movie_id, title, poster, year, watched_at, on_watchlist, rating, top_rank, created_at')
+		.eq('user_id', userId);
+	const rows = (data ?? []).map((r) => ({
+		id: r.movie_id,
+		title: r.title,
+		poster: r.poster,
+		year: r.year ?? '',
+		watchedAt: r.watched_at,
+		createdAt: r.created_at,
+		onWatchlist: r.on_watchlist,
+		rating: r.rating,
+		topRank: r.top_rank
+	}));
+	/** @param {string | null} a @param {string | null} b */
+	const newest = (a, b) => (b ?? '').localeCompare(a ?? '');
+	return {
+		watchlist: rows.filter((r) => r.onWatchlist).sort((a, b) => newest(a.createdAt, b.createdAt)),
+		watched: rows.filter((r) => r.watchedAt).sort((a, b) => newest(a.watchedAt, b.watchedAt)),
+		top: rows.filter((r) => r.topRank).sort((a, b) => (a.topRank ?? 0) - (b.topRank ?? 0))
+	};
+}
+
+/**
+ * Setzt die Top 10 in der übergebenen Reihenfolge. Gibt eine Fehlermeldung zurück oder null.
+ * @param {App.Locals['supabase']} supabase
+ * @param {number[]} movieIds
+ */
+export async function setTop10(supabase, movieIds) {
+	const { error } = await supabase.rpc('set_top10', { movie_ids: movieIds });
+	return error ? `Top 10 speichern fehlgeschlagen: ${error.message}` : null;
+}

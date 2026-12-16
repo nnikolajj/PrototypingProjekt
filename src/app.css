@@ -156,6 +156,13 @@ img {
 	border: 1px solid rgba(10, 132, 255, 0.35);
 }
 
+/* Raster aus Posterkarten */
+.movie-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 1.5rem 1.25rem;
+}
+
 /* Dunkle Glas-Plakette über Bildern (Bewertung, Rang, Merk-Stern) */
 .badge {
 	font-size: 0.75rem;
