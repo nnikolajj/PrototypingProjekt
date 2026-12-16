@@ -1,24 +1,23 @@
 <script>
 	import MovieCard from './MovieCard.svelte';
 
-	/** @type {{ movies: any[], ranked?: boolean }} */
-	let { movies, ranked = false } = $props();
+	/** @type {{ movies: any[], ranked?: boolean, empty?: string, below?: import('svelte').Snippet<[any]> }} */
+	let { movies, ranked = false, empty = 'Keine Filme gefunden.', below } = $props();
 </script>
 
 {#if movies.length}
-	<div class="grid">
+	<div class="movie-grid">
 		{#each movies as movie, i (movie.id)}
-			<MovieCard {movie} rank={ranked ? i + 1 : undefined} />
+			{#if below}
+				<div>
+					<MovieCard {movie} rank={ranked ? i + 1 : undefined} />
+					{@render below(movie)}
+				</div>
+			{:else}
+				<MovieCard {movie} rank={ranked ? i + 1 : undefined} />
+			{/if}
 		{/each}
 	</div>
 {:else}
-	<p class="muted">Keine Filme gefunden.</p>
+	<p class="muted">{empty}</p>
 {/if}
-
-<style>
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-		gap: 1.5rem 1.25rem;
-	}
-</style>

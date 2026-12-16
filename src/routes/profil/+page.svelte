@@ -3,9 +3,15 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import AvatarPicker from '#lib/components/AvatarPicker.svelte';
 	import RoleBadge from '#lib/components/RoleBadge.svelte';
+	import MovieGrid from '#lib/components/MovieGrid.svelte';
+	import StarRating from '#lib/components/StarRating.svelte';
+	import TopTen from '#lib/components/TopTen.svelte';
 
 	let { data, form } = $props();
 	const user = $derived(data.user);
+	const lists = $derived(data.lists);
+	/** @param {any} m */
+	const card = (m) => ({ ...m, rating: 0, mine: m.rating });
 
 	/** @type {Record<string, string>} */
 	const errors = $derived(form && 'errors' in form && form.errors ? form.errors : {});
@@ -72,6 +78,24 @@
 			</form>
 		{/if}
 	</section>
+
+	<div class="lists">
+		<TopTen top={lists.top} watched={lists.watched} message={form && 'topMessage' in form ? form.topMessage : undefined} />
+
+		<details class="list glass">
+			<summary>Merkliste <span class="count">{lists.watchlist.length}</span></summary>
+			<MovieGrid movies={lists.watchlist.map(card)} empty="Noch nichts gemerkt. Tippe auf den Stern einer Filmkarte." />
+		</details>
+
+		<details class="list glass">
+			<summary>Gesehen <span class="count">{lists.watched.length}</span></summary>
+			<MovieGrid movies={lists.watched.map(card)} empty="Noch keine Filme als gesehen markiert.">
+				{#snippet below(/** @type {any} */ m)}
+					<div class="stars"><StarRating value={m.mine} /></div>
+				{/snippet}
+			</MovieGrid>
+		</details>
+	</div>
 {/if}
 
 <style>
@@ -127,6 +151,40 @@
 
 	.note {
 		max-width: 680px;
+	}
+
+	.lists {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		margin-top: 2.5rem;
+	}
+
+	.list {
+		padding: 1rem 1.25rem;
+	}
+
+	.list[open] summary {
+		margin-bottom: 1.25rem;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: 1.15rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.count {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-dim);
+	}
+
+	.stars {
+		margin-top: 0.35rem;
 	}
 
 	/* ===== Mobile ===== */

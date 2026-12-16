@@ -209,6 +209,48 @@ create policy "User löschen eigene Einträge"
 	to authenticated
 	using ((select auth.uid()) = user_id);
 
+-- Top 10 neu setzen: movie_ids in der gewünschten Reihenfolge (Rang 1 zuerst).
+-- Läuft mit den Rechten des Users (RLS gilt), der Unique-Constraint wird erst am Ende geprüft.
+create or replace function public.set_top10(movie_ids integer[])
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+	uid uuid := (select auth.uid());
+begin
+	if uid is null then
+		raise exception 'Nicht angemeldet';
+	end if;
+	if coalesce(cardinality(movie_ids), 0) > 10 then
+		raise exception 'Höchstens 10 Filme';
+	end if;
+	if cardinality(movie_ids) <> (select count(distinct m) from unnest(movie_ids) m) then
+		raise exception 'Filme doppelt in der Liste';
+	end if;
+	if exists (
+		select 1 from unnest(movie_ids) m
+		where not exists (
+			select 1 from public.user_movies um
+			where um.user_id = uid and um.movie_id = m and um.watched_at is not null
+		)
+	) then
+		raise exception 'Nur gesehene Filme können in die Top 10';
+	end if;
+
+	update public.user_movies set top_rank = null
+	where user_id = uid and top_rank is not null;
+
+	update public.user_movies um set top_rank = t.pos
+	from unnest(movie_ids) with ordinality as t(movie_id, pos)
+	where um.user_id = uid and um.movie_id = t.movie_id;
+end;
+$$;
+
+revoke all on function public.set_top10(integer[]) from public, anon;
+grant execute on function public.set_top10(integer[]) to authenticated;
+
 -- ─────────────────────────────────────────────────────────────
 -- Stream-Schlüssel für externe Player (z.B. Jarvis), die sich nicht einloggen können.
 -- Kein Zugriff für anon/authenticated: gelesen wird nur serverseitig mit dem service_role-Key.
