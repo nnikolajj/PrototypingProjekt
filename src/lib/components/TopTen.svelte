@@ -219,6 +219,7 @@
 	{/if}
 	<p class="hint">
 		Andere angemeldete User können deine Top 10 sehen.
+		</br>
 		<a class="others" href="/u">Top 10 von anderen ansehen ›</a>
 	</p>
 </section>
