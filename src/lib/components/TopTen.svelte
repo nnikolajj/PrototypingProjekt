@@ -1,5 +1,7 @@
 <script>
 	import { tick } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { enhance } from '$app/forms';
 	import { img } from '#lib/tmdb-image.js';
 	import MovieCard from './MovieCard.svelte';
@@ -33,10 +35,12 @@
 		order = next;
 	}
 
-	/** @param {number} i @param {number} dir */
-	function step(i, dir) {
+	/** @param {MouseEvent & { currentTarget: HTMLElement }} e @param {number} i @param {number} dir */
+	async function step(e, i, dir) {
+		const button = e.currentTarget;
 		move(i, i + dir);
-		save();
+		await save();
+		button.focus(); // Der Fokus geht verloren, wenn die Karte im DOM verschoben wird
 	}
 
 	/** @param {number} i */
@@ -54,72 +58,151 @@
 	}
 
 	// Ziehen: Maus sofort nach kurzer Bewegung, Touch nach langem Drücken.
+	// Die Liste wird erst beim Loslassen umsortiert, vorher verschieben sich die Karten nur optisch.
 	const LONG_PRESS = 300;
-	/** @type {{ id: number, el: HTMLElement, pointerId: number, x: number, y: number, touch: boolean, timer?: ReturnType<typeof setTimeout>, startOrder: string } | null} */
+	const GLIDE = $derived(prefersReducedMotion.current ? 0 : 200);
+	/** Randzone in px und höchstes Scroll-Tempo in px pro Sekunde */
+	const SCROLL_EDGE = 90;
+	const SCROLL_SPEED = 900;
+
+	/** @type {HTMLElement | undefined} */
+	let listEl = $state();
+	/** @type {{ index: number, el: HTMLElement, pointerId: number, touch: boolean, timer?: ReturnType<typeof setTimeout> } | null} */
 	let press = null;
-	/** @type {number | null} */
-	let dragId = $state(null);
+	/** @type {{ from: number, to: number, width: number, x: number, y: number, landing: boolean } | null} */
+	let drag = $state(null);
+	/** Plätze der Karten beim Start, in Seitenkoordinaten @type {{ x: number, y: number, w: number, h: number }[]} */
+	let slots = [];
+	let start = { x: 0, y: 0 };
+	let pointer = { x: 0, y: 0 };
+	let grab = { x: 0, y: 0 };
+	let frame = 0;
+	let lastFrame = 0;
 	let draggedAt = 0;
 
-	/** @param {PointerEvent} e @param {Item} item */
-	function onDown(e, item) {
-		if (e.button !== 0 || /** @type {HTMLElement} */ (e.target).closest('button')) return;
+	$effect(() => () => {
+		clearTimeout(press?.timer);
+		cancelAnimationFrame(frame);
+	});
+
+	/** Platz, an dem Karte i während des Ziehens steht. @param {number} i */
+	function place(i) {
+		if (!drag) return i;
+		if (i === drag.from) return drag.to;
+		if (i > drag.from && i <= drag.to) return i - 1;
+		if (i < drag.from && i >= drag.to) return i + 1;
+		return i;
+	}
+
+	/** @param {number} i */
+	function shift(i) {
+		const to = place(i);
+		return to === i ? undefined : `translate(${slots[to].x - slots[i].x}px, ${slots[to].y - slots[i].y}px)`;
+	}
+
+	/** @param {PointerEvent & { currentTarget: HTMLElement }} e @param {number} index */
+	function onDown(e, index) {
+		if (drag || press || e.button !== 0 || /** @type {HTMLElement} */ (e.target).closest('button')) return;
 		const touch = e.pointerType !== 'mouse';
-		press = {
-			id: item.id,
-			el: /** @type {HTMLElement} */ (e.currentTarget),
-			pointerId: e.pointerId,
-			x: e.clientX,
-			y: e.clientY,
-			touch,
-			startOrder: order.map((o) => o.id).join()
-		};
+		start = pointer = { x: e.clientX, y: e.clientY };
+		press = { index, el: e.currentTarget, pointerId: e.pointerId, touch };
 		if (touch) press.timer = setTimeout(startDrag, LONG_PRESS);
 	}
 
 	function startDrag() {
-		if (!press) return;
-		dragId = press.id;
+		if (!press || !listEl) return;
+		slots = [...listEl.children].map((el) => {
+			const r = el.getBoundingClientRect();
+			return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+		});
+		const slot = slots[press.index];
+		grab = { x: start.x + scrollX - slot.x, y: start.y + scrollY - slot.y };
+		drag = { from: press.index, to: press.index, width: slot.w, x: 0, y: 0, landing: false };
 		try {
-			press.el.setPointerCapture(press.pointerId);
+			listEl.setPointerCapture(press.pointerId);
 		} catch {
 			// Pointer schon losgelassen
 		}
 		navigator.vibrate?.(15);
+		lastFrame = performance.now();
+		follow(lastFrame);
+	}
+
+	/** Läuft bei jedem Bild, damit auch beim Scrollen am Rand alles mitkommt. @param {number} now */
+	function follow(now) {
+		if (!drag || drag.landing) return;
+		const seconds = Math.min(now - lastFrame, 50) / 1000;
+		lastFrame = now;
+		const up = SCROLL_EDGE - pointer.y;
+		const down = pointer.y - (innerHeight - SCROLL_EDGE);
+		const depth = up > 0 ? -up : Math.max(down, 0);
+		const speed = Math.max(-1, Math.min(1, depth / SCROLL_EDGE)) * SCROLL_SPEED;
+		if (speed) scrollBy({ top: speed * seconds, behavior: 'instant' });
+
+		track();
+		frame = requestAnimationFrame(follow);
+	}
+
+	function track() {
+		if (!drag || drag.landing) return;
+		drag.x = pointer.x - grab.x;
+		drag.y = pointer.y - grab.y;
+		drag.to = nearestSlot() ?? drag.to;
+	}
+
+	/** Platz unter dem Zeiger, oder undefined wenn er weit neben der Liste ist. */
+	function nearestSlot() {
+		const x = pointer.x + scrollX;
+		const y = pointer.y + scrollY;
+		let best;
+		let min = Infinity;
+		slots.forEach((s, i) => {
+			const dist = Math.hypot(x - s.x - s.w / 2, y - s.y - s.h / 2);
+			if (dist < min && dist < s.h) [best, min] = [i, dist];
+		});
+		return best;
 	}
 
 	/** @param {PointerEvent} e */
 	function onMove(e) {
-		if (!press) return;
-		const dist = Math.hypot(e.clientX - press.x, e.clientY - press.y);
-		if (dragId === null) {
-			if (press.touch) {
-				if (dist > 8) cancelPress();
-				return;
-			}
-			if (dist < 5) return;
-			startDrag();
-		}
-		const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-top-index]');
-		if (!el) return;
-		const to = Number(/** @type {HTMLElement} */ (el).dataset.topIndex);
-		const from = order.findIndex((o) => o.id === dragId);
-		move(from, to);
+		if (!press || e.pointerId !== press.pointerId) return;
+		pointer = { x: e.clientX, y: e.clientY };
+		if (drag) return track();
+		const dist = Math.hypot(pointer.x - start.x, pointer.y - start.y);
+		if (press.touch) {
+			if (dist > 8) endPress();
+		} else if (dist >= 5) startDrag();
 	}
 
-	function onUp() {
-		if (!press) return;
-		const changed = order.map((o) => o.id).join() !== press.startOrder;
-		const dragged = dragId !== null;
-		cancelPress();
-		if (dragged) draggedAt = Date.now();
-		if (changed) save();
+	/** @param {PointerEvent} e */
+	function onUp(e) {
+		if (!press || e.pointerId !== press.pointerId) return;
+		drop(true);
 	}
 
-	function cancelPress() {
+	function endPress() {
 		clearTimeout(press?.timer);
 		press = null;
-		dragId = null;
+	}
+
+	/** Karte auf ihren Platz gleiten lassen, danach übernehmen oder verwerfen. @param {boolean} keep */
+	function drop(keep) {
+		endPress();
+		if (!drag || drag.landing) return;
+		cancelAnimationFrame(frame);
+		draggedAt = Date.now();
+		if (!keep) drag.to = drag.from;
+		drag.landing = true;
+		drag.x = slots[drag.to].x - scrollX;
+		drag.y = slots[drag.to].y - scrollY;
+		setTimeout(() => {
+			if (!drag) return;
+			const { from, to } = drag;
+			drag = null;
+			if (from === to) return;
+			move(from, to);
+			save();
+		}, GLIDE);
 	}
 
 	/** @param {MouseEvent} e */
@@ -135,7 +218,7 @@
 	function blockScroll(node) {
 		/** @param {TouchEvent} e */
 		const handler = (e) => {
-			if (dragId !== null) e.preventDefault();
+			if (drag) e.preventDefault();
 		};
 		node.addEventListener('touchmove', handler, { passive: false });
 		return { destroy: () => node.removeEventListener('touchmove', handler) };
@@ -145,17 +228,32 @@
 	const submit = () => {
 		saving = true;
 		return async ({ update }) => {
+			// SvelteKit setzt den Fokus nach dem Speichern zurück, die Pfeile sollen ihn behalten
+			const focused = document.activeElement;
 			await update({ reset: false });
+			if (focused instanceof HTMLElement && focused.isConnected) focused.focus();
 			saving = false;
 		};
 	};
 </script>
 
+<svelte:window
+	onpointermove={onMove}
+	onpointerup={onUp}
+	onpointercancel={() => drop(false)}
+	onkeydown={(e) => e.key === 'Escape' && drop(false)}
+/>
+
 <section class="top">
 	<div class="head">
 		<h2 class="section-title">Meine Top 10</h2>
 		{#if order.length < 10}
-			<button type="button" class="btn btn-ghost btn-sm" onclick={() => (picking = !picking)} aria-expanded={picking}>
+			<button
+				type="button"
+				class="btn {picking ? 'btn-ghost' : 'btn-primary'}"
+				onclick={() => (picking = !picking)}
+				aria-expanded={picking}
+			>
 				{picking ? 'Schliessen' : '+ Hinzufügen'}
 			</button>
 		{/if}
@@ -189,25 +287,27 @@
 		<ol
 			class="movie-grid list"
 			class:busy={saving}
+			class:sorting={drag}
+			style:--glide="{GLIDE}ms"
+			bind:this={listEl}
 			use:blockScroll
-			onpointermove={onMove}
-			onpointerup={onUp}
-			onpointercancel={cancelPress}
 			onclickcapture={onClickCapture}
 		>
 			{#each order as item, i (item.id)}
 				<li
 					class="item"
-					class:dragging={dragId === item.id}
-					data-top-index={i}
-					onpointerdown={(e) => onDown(e, item)}
+					class:lifted={drag?.from === i}
+					style:transform={shift(i)}
+					animate:flip={{ duration: GLIDE }}
+					onpointerdown={(e) => onDown(e, i)}
 					oncontextmenu={(e) => press?.touch && e.preventDefault()}
 					ondragstart={(e) => e.preventDefault()}
 				>
-					<MovieCard movie={{ ...item, rating: 0 }} rank={i + 1} />
+					<MovieCard movie={{ ...item, rating: 0 }} rank={place(i) + 1} />
+					{#if drag?.from === i}<span class="slot">{place(i) + 1}</span>{/if}
 					<div class="controls">
-						<button type="button" class="ctrl" onclick={() => step(i, -1)} disabled={i === 0} aria-label="{item.title} nach oben">↑</button>
-						<button type="button" class="ctrl" onclick={() => step(i, 1)} disabled={i === order.length - 1} aria-label="{item.title} nach unten">↓</button>
+						<button type="button" class="ctrl" onclick={(e) => step(e, i, -1)} disabled={i === 0} aria-label="{item.title} einen Platz nach vorne">←</button>
+						<button type="button" class="ctrl" onclick={(e) => step(e, i, 1)} disabled={i === order.length - 1} aria-label="{item.title} einen Platz nach hinten">→</button>
 						<button type="button" class="ctrl" onclick={() => remove(i)} aria-label="{item.title} aus der Top 10 entfernen">✕</button>
 					</div>
 				</li>
@@ -225,12 +325,25 @@
 	</p>
 </section>
 
+{#if drag}
+	<div
+		class="ghost"
+		class:landing={drag.landing}
+		style:--glide="{GLIDE}ms"
+		style:width="{drag.width}px"
+		style:transform="translate({drag.x}px, {drag.y}px)"
+		aria-hidden="true"
+		inert
+	>
+		<div class="lift"><MovieCard movie={{ ...order[drag.from], rating: 0 }} rank={drag.to + 1} /></div>
+	</div>
+{/if}
+
 <style>
 	.head {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
+		gap: 1.25rem;
 	}
 
 	.head .section-title {
@@ -317,7 +430,12 @@
 		cursor: progress;
 	}
 
+	.sorting {
+		cursor: grabbing;
+	}
+
 	.item {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -326,27 +444,64 @@
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 		cursor: grab;
-		transition:
-			transform 0.15s,
-			opacity 0.15s;
 	}
 
-	.item.dragging {
-		opacity: 0.6;
-		transform: scale(1.04);
-		cursor: grabbing;
+	.sorting .item {
+		cursor: inherit;
+		transition: transform var(--glide) ease;
 	}
 
 	.item :global(img) {
 		pointer-events: none;
 	}
 
-	.item.dragging :global(.poster) {
-		box-shadow: 0 0 0 2px var(--accent);
+	.lifted > :global(*:not(.slot)) {
+		visibility: hidden;
+	}
+
+	/* Rahmen an der Stelle, wo die Karte landen würde */
+	.slot {
+		position: absolute;
+		inset: 0 0 auto;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 2 / 3;
+		border: 2px dashed var(--accent);
+		border-radius: var(--radius-sm);
+		background: var(--accent-soft);
+		font-size: 2.5rem;
+		font-weight: 700;
+	}
+
+	.ghost {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 100;
+		pointer-events: none;
+	}
+
+	.ghost.landing {
+		transition: transform var(--glide) ease;
+	}
+
+	.lift {
+		transform: rotate(2deg) scale(1.06);
+		transition: transform var(--glide) ease;
+		filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6));
+
+		@starting-style {
+			transform: none;
+		}
+	}
+
+	.landing .lift {
+		transform: none;
 	}
 
 	.controls {
 		display: flex;
+		margin-top: auto;
 		gap: 0.35rem;
 	}
 
