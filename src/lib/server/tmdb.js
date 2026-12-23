@@ -156,6 +156,23 @@ export async function search(query) {
 	return results.map(slim);
 }
 
+/** Aufgaben von TMDB auf Deutsch, für die Personensuche. @type {Record<string, string>} */
+const DEPARTMENTS = { Acting: 'Schauspiel', Directing: 'Regie', Writing: 'Drehbuch' };
+
+/** Die 8 bekanntesten Personen zum Suchbegriff. @param {string} query */
+export async function searchPeople(query) {
+	const { results } = await tmdb('/search/person', { query, include_adult: 'false' });
+	return results
+		.filter((/** @type {any} */ p) => DEPARTMENTS[p.known_for_department])
+		.slice(0, 8)
+		.map((/** @type {any} */ p) => ({
+			id: p.id,
+			name: p.name,
+			profile: p.profile_path,
+			note: DEPARTMENTS[p.known_for_department]
+		}));
+}
+
 export async function genres() {
 	const { genres } = await tmdb('/genre/movie/list');
 	return /** @type {{id:number,name:string}[]} */ (genres);
@@ -269,6 +286,57 @@ async function buildTileImages(day) {
 	};
 }
 
+const DIRECTING = ['Director'];
+/** Ohne "Novel" und "Characters": Vorlagen zählen nicht als Drehbuch. */
+const WRITING = ['Screenplay', 'Writer', 'Story'];
+
+/**
+ * Personen aus dem Team mit einem dieser Jobs, jede nur einmal.
+ * @param {any[] | undefined} crew @param {string[]} jobs
+ */
+function crewWith(crew, jobs) {
+	/** @type {Map<number, string>} */
+	const people = new Map();
+	for (const c of crew ?? []) if (jobs.includes(c.job)) people.set(c.id, c.name);
+	return [...people].map(([id, name]) => ({ id, name }));
+}
+
+/**
+ * Person mit ihren Filmen, aufgeteilt nach Schauspiel, Regie und Drehbuch.
+ * @param {string | number} id
+ */
+export async function person(id) {
+	const p = await tmdb(`/person/${id}`, { append_to_response: 'movie_credits' });
+
+	/** Bekannteste zuerst, jeder Film nur einmal. @param {any[]} credits */
+	const movies = (credits) =>
+		[...new Map(credits.filter((c) => !c.adult).map((c) => [c.id, c])).values()]
+			.sort((a, b) => b.vote_count - a.vote_count)
+			.map(slim);
+	/** @param {string[]} jobs */
+	const crew = (jobs) => (p.movie_credits?.crew ?? []).filter((/** @type {any} */ c) => jobs.includes(c.job));
+	// Auftritte als sich selbst (Dokus, Making-ofs) weglassen
+	const acting = (p.movie_credits?.cast ?? []).filter(
+		(/** @type {any} */ c) => !/^(self|himself|herself)\b|\bselbst\b/i.test(c.character ?? '')
+	);
+
+	return {
+		name: /** @type {string} */ (p.name),
+		profile: /** @type {string | null} */ (p.profile_path),
+		biography: /** @type {string} */ (p.biography ?? ''),
+		birthday: /** @type {string | null} */ (p.birthday),
+		deathday: /** @type {string | null} */ (p.deathday),
+		birthplace: /** @type {string | null} */ (p.place_of_birth),
+		sections: [
+			{ value: 'Acting', label: 'Schauspiel', movies: movies(acting) },
+			{ value: 'Directing', label: 'Regie', movies: movies(crew(DIRECTING)) },
+			{ value: 'Writing', label: 'Drehbuch', movies: movies(crew(WRITING)) }
+		]
+			.filter((s) => s.movies.length)
+			.sort((a, b) => Number(b.value === p.known_for_department) - Number(a.value === p.known_for_department))
+	};
+}
+
 /** @param {string | number} id */
 export async function movie(id) {
 	const m = await tmdb(`/movie/${id}`, {
@@ -293,11 +361,13 @@ export async function movie(id) {
 		genres: /** @type {{id:number,name:string}[]} */ (m.genres),
 		releaseDate: m.release_date,
 		voteCount: m.vote_count,
-		director: m.credits?.crew?.find((/** @type {any} */ c) => c.job === 'Director')?.name ?? null,
-		cast: (m.credits?.cast ?? []).slice(0, 8).map((/** @type {any} */ c) => ({
+		directors: crewWith(m.credits?.crew, DIRECTING),
+		writers: crewWith(m.credits?.crew, WRITING),
+		cast: (m.credits?.cast ?? []).slice(0, 30).map((/** @type {any} */ c) => ({
+			id: c.id,
 			name: c.name,
-			character: c.character,
-			profile: c.profile_path
+			profile: c.profile_path,
+			note: c.character
 		})),
 		trailerKey: trailer?.key ?? null,
 		providers: providers && {
