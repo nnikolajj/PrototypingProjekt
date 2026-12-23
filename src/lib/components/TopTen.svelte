@@ -217,6 +217,10 @@
 	{:else}
 		<p class="muted">Noch leer. Füge deine Lieblingsfilme aus deinen gesehenen Filmen hinzu.</p>
 	{/if}
+	<p class="hint">
+		Andere angemeldete User können deine Top 10 sehen.
+		<a class="others" href="/u">Top 10 von anderen ansehen ›</a>
+	</p>
 </section>
 
 <style>
@@ -235,6 +239,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+
+	.others {
+		color: var(--text);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.others:hover {
+		text-decoration: underline;
 	}
 
 	.picker {
