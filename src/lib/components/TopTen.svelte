@@ -213,13 +213,14 @@
 				</li>
 			{/each}
 		</ol>
-		<p class="hint">Zum Sortieren ziehen, auf dem Handy lange drücken und ziehen.</p>
+		<p class="hint">Zum Sortieren ziehen, auf dem Handy lange drücken und ziehen.
+			<br/>
+			 Andere angemeldete User können deine Top 10 sehen.</p>
+	
 	{:else}
 		<p class="muted">Noch leer. Füge deine Lieblingsfilme aus deinen gesehenen Filmen hinzu.</p>
 	{/if}
 	<p class="hint">
-		Andere angemeldete User können deine Top 10 sehen.
-		</br>
 		<a class="others" href="/u">Top 10 von anderen ansehen ›</a>
 	</p>
 </section>
