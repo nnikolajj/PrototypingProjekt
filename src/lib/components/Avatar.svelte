@@ -15,7 +15,7 @@
 
 <span class="avatar" style="--size: {size}px">
 	{#if url}
-		<img src={url} alt="Profilbild von {name}" />
+		<img src={url} alt="Profilbild von {name}" loading="lazy" />
 	{:else}
 		{initials}
 	{/if}

@@ -1,6 +1,7 @@
 <script>
 	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
+	import PeopleList from '#lib/components/PeopleList.svelte';
 	import MovieMap from '#lib/components/MovieMap.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
@@ -44,6 +45,9 @@
 		return data.user ? ziel : `/login?weiter=${encodeURIComponent(ziel)}`;
 	});
 
+	const CAST_SHORT = 8;
+	let allCast = $state(false);
+
 	// Film-Map: wird erst beim Aufklappen geladen (spart ~17 TMDB-Anfragen pro Seitenaufruf)
 	let mapOpen = $state(false);
 	/** @type {Promise<any> | null} */
@@ -66,11 +70,16 @@
 		m.id;
 		mapOpen = false;
 		mapData = null;
+		allCast = false;
 	});
 
 	/** @param {number} min */
 	const runtime = (min) => (min ? `${Math.floor(min / 60)} h ${min % 60} min` : null);
 </script>
+
+{#snippet people(/** @type {{ id: number, name: string }[]} */ list)}
+	{#each list as p, i (p.id)}{i > 0 ? ', ' : ''}<a class="person-link" href="/person/{p.id}">{p.name}</a>{/each}
+{/snippet}
 
 <svelte:head><title>{m.title} · Bragirium</title></svelte:head>
 
@@ -129,7 +138,8 @@
 				<dd>{new Date(m.releaseDate).toLocaleDateString('de-CH')}</dd>
 			{/if}
 			{#if m.runtime}<dt>Dauer</dt><dd>{runtime(m.runtime)}</dd>{/if}
-			{#if m.director}<dt>Regie</dt><dd>{m.director}</dd>{/if}
+			{#if m.directors.length}<dt>Regie</dt><dd>{@render people(m.directors)}</dd>{/if}
+			{#if m.writers.length}<dt>Drehbuch</dt><dd>{@render people(m.writers)}</dd>{/if}
 			<dt>Bewertung</dt>
 			<dd><span class="star">★</span> {m.rating.toFixed(1)} <span class="muted">({m.voteCount} Stimmen)</span></dd>
 			<dt>Genres</dt>
@@ -194,17 +204,12 @@
 {#if m.cast.length}
 	<section class="block">
 		<h2 class="section-title">Besetzung</h2>
-		<div class="cast">
-			{#each m.cast as c, i (i)}
-				<div class="person">
-					<div class="avatar">
-						{#if c.profile}<img src={img(c.profile, 'w185')} alt={c.name} loading="lazy" />{/if}
-					</div>
-					<strong>{c.name}</strong>
-					<small class="muted">{c.character}</small>
-				</div>
-			{/each}
-		</div>
+		<PeopleList people={allCast ? m.cast : m.cast.slice(0, CAST_SHORT)} />
+		{#if m.cast.length > CAST_SHORT}
+			<button class="btn btn-ghost btn-sm more" aria-expanded={allCast} onclick={() => (allCast = !allCast)}>
+				{allCast ? 'Weniger anzeigen' : 'Mehr Besetzung anzeigen'}
+			</button>
+		{/if}
 	</section>
 {/if}
 
@@ -498,35 +503,18 @@
 		color: var(--text-dim);
 	}
 
-	.cast {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-		gap: 1.25rem;
+	.person-link {
+		text-decoration: underline;
+		text-decoration-color: var(--text-faint);
+		text-underline-offset: 3px;
 	}
 
-	.person {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		text-align: center;
-		gap: 0.25rem;
-		font-size: 0.85rem;
+	.person-link:hover {
+		text-decoration-color: currentColor;
 	}
 
-	.avatar {
-		width: 84px;
-		height: 84px;
-		border-radius: 50%;
-		overflow: hidden;
-		background: var(--bg-elev);
-		border: 1px solid var(--glass-border);
-		margin-bottom: 0.35rem;
-	}
-
-	.avatar img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+	.more {
+		margin-top: 1.25rem;
 	}
 
 	/* ===== Mobile ===== */
@@ -559,17 +547,6 @@
 		.block,
 		.map-panel {
 			margin-top: 2.25rem;
-		}
-		.cast {
-			grid-template-columns: none;
-			grid-auto-flow: column;
-			grid-auto-columns: 96px;
-			overflow-x: auto;
-			scroll-snap-type: x proximity;
-			padding-bottom: 0.5rem;
-		}
-		.person {
-			scroll-snap-align: start;
 		}
 		.map-skeleton {
 			height: 320px;

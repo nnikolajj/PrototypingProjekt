@@ -13,8 +13,8 @@
 		name="q"
 		{value}
 		{autofocus}
-		placeholder="Filme suchen …"
-		aria-label="Filme suchen"
+		placeholder="Filme und Personen suchen …"
+		aria-label="Filme und Personen suchen"
 		autocomplete="off"
 	/>
 	<button type="submit" class="btn btn-primary">Suchen</button>
