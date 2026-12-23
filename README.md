@@ -125,8 +125,8 @@ Die Durchführung erfolgt phasenbasiert; dokumentiert die wichtigsten Ergebnisse
 
 #### 3.4.2. Umsetzung (Technik)
 - **Technologie-Stack:** SvelteKit 3 (verbindliche Vorgabe) mit Svelte 5 (Runes) und JavaScript mit JSDoc-Typen. Weitere Bibliotheken: `@supabase/ssr` und `@supabase/supabase-js` (Auth, Datenbank, Storage). Externe Dienste: TMDB-API (Filmdaten), Supabase (Postgres, Auth, Storage), Cloudflare Turnstile (Bot-Schutz), YouTube-nocookie (Trailer).
-- **Tooling:** Visual Studio Code, Git & GitHub (inkl. GitHub CLI `gh`), Node.js/npm, Vite, `svelte-check`, Supabase-Dashboard. Den Einsatz von KI beschreibt Kapitel [6](#6-ki-deklaration).
-- **Vorgehen bei der Implementierung:** Jede Funktion wurde als GitHub-Issue geplant und auf einem eigenen Branch umgesetzt (siehe [Kap. 5](#5-projektorganisation-optional)). Die Umsetzung erfolgte iterativ: Funktion bauen, im Browser ausprobieren, Feedback formulieren (z. B. Map «zu eng, Namen überlappen») und überarbeiten. Grosse Teile des Codes entstanden mit Claude Code als Agent; Anforderungen, Design-Feedback, Tests und Merge-Entscheide lagen bei mir (Details in [Kap. 6](#6-ki-deklaration)). Vor jedem Commit laufen `npm run check` und `npm run build`.
+- **Tooling:** Visual Studio Code, Git & GitHub (inkl. GitHub CLI `gh`), Node.js/npm, Vite, `svelte-check`, ESLint mit `eslint-plugin-svelte`, GitHub Actions, Supabase-Dashboard. Den Einsatz von KI beschreibt Kapitel [6](#6-ki-deklaration).
+- **Vorgehen bei der Implementierung:** Jede Funktion wurde als GitHub-Issue geplant und auf einem eigenen Branch umgesetzt (siehe [Kap. 5](#5-projektorganisation-optional)). Die Umsetzung erfolgte iterativ: Funktion bauen, im Browser ausprobieren, Feedback formulieren (z. B. Map «zu eng, Namen überlappen») und überarbeiten. Grosse Teile des Codes entstanden mit Claude Code als Agent; Anforderungen, Design-Feedback, Tests und Merge-Entscheide lagen bei mir (Details in [Kap. 6](#6-ki-deklaration)). Vor jedem Commit laufen `npm run check` und `npm run build`, seit Issue #45 auch `npm run lint` (siehe [Kap. 4.2.3](#423-automatische-code-prüfung-mit-eslint-und-github-action)).
 - **Struktur & Komponenten:**
   - `src/routes/` – Seiten nach der Informationsarchitektur oben; Daten werden serverseitig in `+page.server.js` geladen, Formulare über SvelteKit Form Actions verarbeitet.
   - `src/routes/api/map/[id]` und `src/routes/api/suche` – JSON-Endpunkte für die Film-Map und die Map-Suche.
@@ -235,6 +235,13 @@ Dokumentiert hier Erweiterungen über den Mindestumfang hinaus. Ordnet jede Erwe
 - **Abgrenzung zum Mindestumfang:** Strukturierter Ablauf Issue → Branch → PR → Review statt direkter Commits auf `master`; seit Issue #15 einheitliche Commit-Nachrichten (`typ(bereich): Beschreibung (#issue)`).
 - **Umsetzung:** Branches nach GitHub-Schema `<issue-nummer>-<beschreibung>` (z. B. `3-design-changes-bei-der-map`), PR-Beschreibung mit `Closes #…`. Regeln festgehalten in [`Agents.md`](Agents.md).
 - **Nachweise:** _[OFFEN: Screenshot der Issue- und PR-Liste]_. Links: [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue), [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.2.3 Automatische Code-Prüfung mit ESLint und GitHub Action
+- **Beschreibung & Nutzen:** ESLint sucht im Code nach typischen Fehlern, z. B. unbenutzten Variablen oder Listen ohne Schlüssel. Die Prüfung läuft lokal (`npm run lint`, mit der ESLint-Erweiterung direkt in VS Code) und automatisch bei jedem Pull Request. Probleme fallen so vor dem Merge auf.
+- **Abgrenzung zum Mindestumfang:** Zusätzlicher Qualitätsschritt im Entwicklungsprozess mit eigener Konfiguration und eigenem GitHub-Workflow, neben Typprüfung und Build.
+- **Umsetzung:** Zuerst wurde SonarQube geprüft. Es wäre für öffentliche Repositories gratis, unterstützt `.svelte`-Dateien aber nicht offiziell, und diese machen den grössten Teil des Codes aus. Deshalb fiel die Wahl auf ESLint mit `eslint-plugin-svelte` und `typescript-eslint` und den empfohlenen Regeln. Zwei Regeln sind mit Begründung ausgeschaltet. Die gefundenen Stellen wurden behoben: Schlüssel in `{#each}`-Schleifen und ein einfacherer State in `TopTen.svelte`. Den Build prüft bei jedem Pull Request Cloudflare. Einschränkung: Die Dateien für das Streaming sind von der Prüfung ausgenommen.
+- **Nachweise:** Screenshot [Lint-Lauf](docs/screenshots/13-lint-action.png) (erster erfolgreicher Lauf der GitHub Action im Pull Request). Code: [`eslint.config.js`](eslint.config.js), [`lint.yml`](.github/workflows/lint.yml), Skript `lint` in [`package.json`](package.json), Regel in [`Agents.md`](Agents.md). Issue/PR: [#45](https://github.com/nnikolajj/PrototypingProjekt/issues/45), [PR #46](https://github.com/nnikolajj/PrototypingProjekt/pull/46).
 - **Bezug zur Evaluation:** Nein.
 
 ## 5. Projektorganisation [Optional]
