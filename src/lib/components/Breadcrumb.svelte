@@ -4,7 +4,7 @@
 </script>
 
 <nav aria-label="Brotkrümel" class="crumbs">
-	{#each items as item, i}
+	{#each items as item, i (i)}
 		{#if i > 0}<span class="sep">/</span>{/if}
 		{#if item.href}
 			<a href={item.href}>{item.label}</a>

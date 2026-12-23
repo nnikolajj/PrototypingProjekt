@@ -7,7 +7,7 @@
 - Bewahre bestehendes Verhalten, außer die Aufgabe verlangt ausdrücklich eine Änderung.
 - Ergänze oder aktualisiere direkt betroffene Dokumentation.
 - Aktualisiere nach Änderungen am Code die Projektdokumentation in `README.md`. Frage aber zuerst noch ob die Dokumentation nachgebessert werden muss und was du hinzufügen willst. Prüfe dafür `VORLAGE_README (1).md` und `Anforderungen.pdf`, welche Inhalte und Nachweise zur Änderung gehören und wie sie dokumentiert werden müssen. Ergänze die passenden README-Kapitel, beachte dabei die vorgegebene Struktur und Pflichtangaben und beschreibe nur tatsächlich umgesetztes Verhalten.
-- Führe passende Prüfungen aus und behebe durch deine Änderungen verursachte Fehler. Für dieses Projekt sind `npm run check` und `npm run build` verfügbar.
+- Führe passende Prüfungen aus und behebe durch deine Änderungen verursachte Fehler. Für dieses Projekt sind `npm run lint`, `npm run check` und `npm run build` verfügbar.
 - Erfinde keine Anforderungen oder Issue-Nummern. Melde Einschränkungen und fehlgeschlagene Prüfungen klar.
 - Lege keine Zugangsdaten, Tokens oder sonstige Geheimnisse in Dateien, Commits oder Logs ab.
 
@@ -38,7 +38,7 @@ Ablauf: Issue → Branch → Plan → Umsetzung → Commit & Push → Pull Reque
 - Arbeite nie direkt auf `master` oder `main`.
 - Prüfe vor dem Commit den aktuellen Branch und den Arbeitsbaum. Nimm nur die Änderungen dieser Aufgabe in den Commit auf; committe keine fremden oder nicht zugehörigen Änderungen (z.B. Dateien, die der Projektinhaber gerade selbst bearbeitet).
 - Commit-Nachrichten im Stil `typ(bereich): kurze Beschreibung (#issue-nummer)`, zum Beispiel `feat(auth): Rollen für User, Friend und Admin (#6)`. Typen: `feat`, `fix`, `refactor`, `style`, `docs`, `chore`.
-- Wenn die Änderungen fertig und geprüft sind (`npm run check`, `npm run build`), committe selbst und pushe den Aufgaben-Branch. Pushe niemals `master` oder `main`, verwende kein Force-Push.
+- Wenn die Änderungen fertig und geprüft sind (`npm run lint`, `npm run check`, `npm run build`), committe selbst und pushe den Aufgaben-Branch. Pushe niemals `master` oder `main`, verwende kein Force-Push.
 - Öffne danach einen Pull Request gegen `master` (mit `gh pr create`, falls die GitHub-CLI installiert und angemeldet ist; sonst den Link zum Erstellen des PRs nennen). Die PR-Beschreibung enthält: Zusammenfassung, wichtigste Änderungen, wie getestet wurde, `Closes #<issue-nummer>` und einen Hinweis, dass der Code mit KI-Unterstützung entstanden ist.
 - nimm co-authored raus
 - **Mergen macht nur der Projektinhaber** nach seinem Review. Merge niemals selbst und aktiviere kein Auto-Merge.

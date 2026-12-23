@@ -62,6 +62,7 @@
 
 	// Beim Wechsel zu einem anderen Film wieder zuklappen
 	$effect.pre(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- löst den Effekt aus
 		m.id;
 		mapOpen = false;
 		mapData = null;
@@ -194,7 +195,7 @@
 	<section class="block">
 		<h2 class="section-title">Besetzung</h2>
 		<div class="cast">
-			{#each m.cast as c}
+			{#each m.cast as c, i (i)}
 				<div class="person">
 					<div class="avatar">
 						{#if c.profile}<img src={img(c.profile, 'w185')} alt={c.name} loading="lazy" />{/if}

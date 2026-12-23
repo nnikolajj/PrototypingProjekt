@@ -10,10 +10,7 @@
 	let { top, watched, message } = $props();
 
 	/** @type {Item[]} */
-	let order = $state([]);
-	$effect.pre(() => {
-		order = [...top];
-	});
+	let order = $derived([...top]);
 
 	let picking = $state(false);
 	let saving = $state(false);
