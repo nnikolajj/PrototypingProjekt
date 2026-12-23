@@ -42,6 +42,15 @@ const slim = (m) => ({
 });
 
 /**
+ * Mehrere TMDB-Seiten zu einer Liste. TMDB liefert manchmal denselben Film auf zwei Seiten,
+ * doppelte Filme lassen aber das Poster-Raster abstürzen.
+ * @param {{ results: any[] }[]} pages
+ */
+const mergePages = (pages) => [
+	...new Map(pages.flatMap((p) => p.results).map((m) => [m.id, slim(m)])).values()
+];
+
+/**
  * Genres für das Tagesprogramm, mit deutschem Namen (spart einen API-Aufruf).
  * Bewusst ohne Doku, TV-Film usw. – es sollen "Abendfilme" sein.
  */
@@ -226,17 +235,14 @@ export async function gratis({ genre = null, sterne = 0, reviews = 0, sort = 'be
 /** Top 100: die ersten 5 Seiten von "top_rated" (je 20 Filme). */
 export async function top100() {
 	const pages = await Promise.all([1, 2, 3, 4, 5].map((page) => tmdb('/movie/top_rated', { page })));
-	return pages.flatMap((p) => p.results).map(slim).slice(0, 100);
+	return mergePages(pages).slice(0, 100);
 }
 
 export async function newest() {
 	const pages = await Promise.all(
 		[1, 2].map((page) => tmdb('/movie/now_playing', { page, region: REGION }))
 	);
-	return pages
-		.flatMap((p) => p.results)
-		.map(slim)
-		.sort((/** @type {any} */ a, /** @type {any} */ b) => b.year.localeCompare(a.year));
+	return mergePages(pages).sort((a, b) => b.year.localeCompare(a.year));
 }
 
 /** @type {{ day: string, images: Promise<TileImages> } | null} */
