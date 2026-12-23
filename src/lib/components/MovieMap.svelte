@@ -389,6 +389,7 @@
 
 	/** Wenn sich die Startdaten ändern (z.B. andere Auswahl), lokale Navigation zurücksetzen. */
 	$effect(() => {
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- löst den Effekt aus
 		initial;
 		override = null;
 		resetView();
@@ -426,12 +427,12 @@
 			style:transform="translate({w / 2 + view.tx}px, {h / 2 + view.ty}px) scale({view.k})"
 		>
 			<!-- Ringe als feine Orientierung, wie Höhenlinien -->
-			{#each RING_DIST.slice(1) as r}
+			{#each RING_DIST.slice(1) as r (r)}
 				<circle cx="0" cy="0" {r} class="orbit" vector-effect="non-scaling-stroke" />
 			{/each}
 			<circle cx="0" cy="0" r="260" fill="url(#center-glow)" />
 
-			{#each layout.links as l}
+			{#each layout.links as l, i (i)}
 				<line
 					x1={l.x1}
 					y1={l.y1}

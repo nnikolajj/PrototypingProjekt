@@ -53,7 +53,7 @@
 	<label class="field">
 		<span>Sterne</span>
 		<select class="select" name="sterne" value={f.sterne} onchange={submit}>
-			{#each data.sterneOptions as n}
+			{#each data.sterneOptions as n (n)}
 				<option value={n}>{n ? `ab ${n} ★` : 'Alle'}</option>
 			{/each}
 		</select>
@@ -62,7 +62,7 @@
 	<label class="field">
 		<span>Reviews</span>
 		<select class="select" name="reviews" value={f.reviews} onchange={submit}>
-			{#each data.reviewOptions as n}
+			{#each data.reviewOptions as n (n)}
 				<option value={n}>{reviewLabel(n)}</option>
 			{/each}
 		</select>
