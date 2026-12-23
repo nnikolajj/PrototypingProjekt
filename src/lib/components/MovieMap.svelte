@@ -389,7 +389,7 @@
 
 	/** Wenn sich die Startdaten ändern (z.B. andere Auswahl), lokale Navigation zurücksetzen. */
 	$effect(() => {
-		// eslint-disable-next-line @typescript-eslint/no-unused-expressions -- löst den Effekt aus
+		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		initial;
 		override = null;
 		resetView();
