@@ -128,3 +128,40 @@ export async function setTop10(supabase, movieIds) {
 	const { error } = await supabase.rpc('set_top10', { movie_ids: movieIds });
 	return error ? `Top 10 speichern fehlgeschlagen: ${error.message}` : null;
 }
+
+/**
+ * User nach Name oder Username suchen, ohne Suchtext alle mit einer Top 10.
+ * @param {App.Locals['supabase']} supabase
+ * @param {string} query
+ * @returns {Promise<{ username: string, name: string, avatar_url: string | null, top_count: number }[]>}
+ */
+export async function findUsers(supabase, query) {
+	const { data, error } = await supabase.rpc('find_users', { query });
+	if (error) throw new Error(`User-Suche fehlgeschlagen: ${error.message}`);
+	return data;
+}
+
+/**
+ * Öffentliches Profil eines Users mit seiner Top 10, oder null wenn es ihn nicht gibt.
+ * @param {App.Locals['supabase']} supabase
+ * @param {string} username
+ */
+export async function publicProfile(supabase, username) {
+	const [profile, top] = await Promise.all([
+		supabase.from('profiles').select('username, name, avatar_url, created_at').eq('username', username).maybeSingle(),
+		supabase.rpc('top10_of', { target_username: username })
+	]);
+	const error = profile.error ?? top.error;
+	if (error) throw new Error(`Profil laden fehlgeschlagen: ${error.message}`);
+	if (!profile.data) return null;
+	return {
+		profile: profile.data,
+		top: /** @type {any[]} */ (top.data).map((r) => ({
+			id: r.movie_id,
+			title: r.title,
+			poster: r.poster,
+			year: r.year ?? '',
+			rating: 0
+		}))
+	};
+}

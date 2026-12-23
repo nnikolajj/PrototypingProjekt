@@ -213,10 +213,16 @@
 				</li>
 			{/each}
 		</ol>
-		<p class="hint">Zum Sortieren ziehen, auf dem Handy lange drücken und ziehen.</p>
+		<p class="hint">Zum Sortieren ziehen, auf dem Handy lange drücken und ziehen.
+			<br/>
+			 Andere angemeldete User können deine Top 10 sehen.</p>
+	
 	{:else}
 		<p class="muted">Noch leer. Füge deine Lieblingsfilme aus deinen gesehenen Filmen hinzu.</p>
 	{/if}
+	<p class="hint">
+		<a class="others" href="/u">Top 10 von anderen ansehen ›</a>
+	</p>
 </section>
 
 <style>
@@ -235,6 +241,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+
+	.others {
+		color: var(--text);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.others:hover {
+		text-decoration: underline;
 	}
 
 	.picker {

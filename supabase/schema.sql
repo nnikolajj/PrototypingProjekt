@@ -251,6 +251,46 @@ $$;
 revoke all on function public.set_top10(integer[]) from public, anon;
 grant execute on function public.set_top10(integer[]) to authenticated;
 
+-- Top 10 eines anderen Users. Als Funktion statt RLS-Policy: eine Policy würde die ganze Zeile
+-- freigeben, also auch Bewertung, Merkliste und "gesehen am".
+create or replace function public.top10_of(target_username text)
+returns table (rank smallint, movie_id integer, title text, poster text, year text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select um.top_rank, um.movie_id, um.title, um.poster, um.year
+	from public.user_movies um
+	join public.profiles p on p.id = um.user_id
+	where p.username = lower(target_username) and um.top_rank is not null
+	order by um.top_rank;
+$$;
+
+revoke execute on function public.top10_of(text) from public, anon;
+grant execute on function public.top10_of(text) to authenticated;
+
+-- User nach Name oder Username suchen. Ohne Suchtext: alle mit einer Top 10.
+create or replace function public.find_users(query text)
+returns table (username text, name text, avatar_url text, top_count bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select p.username, p.name, p.avatar_url, count(um.top_rank)
+	from public.profiles p
+	left join public.user_movies um on um.user_id = p.id
+	where strpos(p.username, lower(trim(query))) > 0 or strpos(lower(p.name), lower(trim(query))) > 0
+	group by p.id
+	having trim(query) <> '' or count(um.top_rank) > 0
+	order by count(um.top_rank) desc, p.username
+	limit 24;
+$$;
+
+revoke execute on function public.find_users(text) from public, anon;
+grant execute on function public.find_users(text) to authenticated;
+
 -- ─────────────────────────────────────────────────────────────
 -- Stream-Schlüssel für externe Player (z.B. Jarvis), die sich nicht einloggen können.
 -- Kein Zugriff für anon/authenticated: gelesen wird nur serverseitig mit dem service_role-Key.
