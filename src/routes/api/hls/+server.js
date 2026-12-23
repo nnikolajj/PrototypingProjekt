@@ -2,7 +2,8 @@ import { error, redirect } from '@sveltejs/kit';
 import { getCurrentProfile, canWatch } from '#lib/server/session.js';
 import { isValidKey } from '#lib/server/keys.js';
 
-const ALLOWED = /(^|\.)cloudwindow-route\.com$/;
+// Erlaubte CDN-Domains von VOE (nur diese darf der Proxy abrufen).
+const ALLOWED = /(^|\.)(cloudwindow-route|latencywriter-uplink)\.com$/;
 
 /** Maximale Anzahl Weiterleitungen (Wiederholungen) bei einem Fehler von VOE. */
 const MAX_HOPS = 10;
@@ -26,7 +27,7 @@ export async function GET({ url, request, locals }) {
     error(400, 'ungültige URL');
   }
   if (target.protocol !== 'https:' || !ALLOWED.test(target.hostname)) {
-    error(400, 'Host nicht erlaubt');
+    error(400, `Host nicht erlaubt: ${target.hostname}`);
   }
 
   const headers = new Headers({ Referer: 'https://voe.sx/' });
