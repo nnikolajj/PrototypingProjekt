@@ -211,7 +211,7 @@
 			</div>
 		{/if}
 		<div class="where glass">
-			<h2 class="section-title">Wo kann ich den ganzen Film schauen?</h2>
+			<h2 class="section-title">Wo kann ich den Film sonst noch schauen?</h2>
 			{#if groups.length}
 				{#each groups as g (g.label)}
 					<div class="group">
