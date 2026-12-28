@@ -371,8 +371,8 @@ create trigger limit_feedback
 	for each row execute function public.limit_feedback();
 
 -- ─────────────────────────────────────────────────────────────
--- Filme hinzufügen: nur Admins, über das Formular unter /admin/film.
--- Die id vergibt die Datenbank. Ändern und Löschen bleiben über die API gesperrt.
+-- Filme hinzufügen und bearbeiten: nur Admins, über die Formulare unter /admin/film.
+-- Die id vergibt die Datenbank. Löschen bleibt über die API gesperrt.
 -- ─────────────────────────────────────────────────────────────
 grant insert (titel, link, detail, gratis, gratis_link, tmdb_id) on public."Filme" to authenticated;
 
@@ -380,3 +380,28 @@ create policy "Admins fügen Filme hinzu"
 	on public."Filme" for insert
 	to authenticated
 	with check (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'));
+
+grant update (titel, link, detail, gratis, gratis_link, tmdb_id) on public."Filme" to authenticated;
+
+create policy "Admins bearbeiten Filme"
+	on public."Filme" for update
+	to authenticated
+	using (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'))
+	with check (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'));
+
+-- Alle Felder eines Films für das Formular. Als Funktion statt Leserecht: Spaltenrechte gelten für
+-- alle angemeldeten User, Friends sollen aber weiterhin nur id, titel und detail lesen.
+create or replace function public.film_for_admin(film_id bigint)
+returns table (id bigint, titel text, link text, detail text, gratis boolean, gratis_link text, tmdb_id bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select f.id, f.titel, f.link, f.detail, f.gratis, f.gratis_link, f.tmdb_id
+	from public."Filme" f
+	where f.id = film_id and public.is_admin();
+$$;
+
+revoke execute on function public.film_for_admin(bigint) from public, anon;
+grant execute on function public.film_for_admin(bigint) to authenticated;

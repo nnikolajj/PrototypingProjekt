@@ -198,6 +198,9 @@
 				<SegmentedControl options={versions} bind:value={version} name="version" label="Version" />
 			</div>
 		{/if}
+		{#if data.adminLink}
+			<a class="btn btn-ghost admin-link" href={data.adminLink.href}>{data.adminLink.label}</a>
+		{/if}
 	</section>
 </div>
 
@@ -411,6 +414,11 @@
 	}
 
 	.versions {
+		margin-top: 0.75rem;
+	}
+
+	.admin-link {
+		width: 100%;
 		margin-top: 0.75rem;
 	}
 
