@@ -1,16 +1,8 @@
-import { error, fail, redirect } from '@sveltejs/kit';
-import { getCurrentProfile, ROLES, USERNAME_RE } from '#lib/server/session.js';
-
-/** Nur Admins kommen auf diese Seite. @param {App.Locals} locals */
-async function requireAdmin(locals) {
-	const me = await getCurrentProfile(locals);
-	if (!me) redirect(303, '/login?weiter=/admin');
-	if (me.role !== 'admin') error(403, 'Diese Seite ist nur für Admins.');
-	return me;
-}
+import { error, fail } from '@sveltejs/kit';
+import { requireAdmin, ROLES, USERNAME_RE } from '#lib/server/session.js';
 
 export async function load({ locals }) {
-	const me = await requireAdmin(locals);
+	const me = await requireAdmin(locals, '/admin');
 	const { data: users, error: err } = await locals.supabase
 		.from('profiles')
 		.select('id, username, name, avatar_url, role, created_at')
@@ -21,7 +13,7 @@ export async function load({ locals }) {
 
 export const actions = {
 	setRole: async ({ request, locals }) => {
-		await requireAdmin(locals);
+		await requireAdmin(locals, '/admin');
 		const form = await request.formData();
 		const username = String(form.get('username') ?? '').trim().toLowerCase().replace(/^@/, '');
 		const role = String(form.get('role') ?? '');

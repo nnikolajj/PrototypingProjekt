@@ -4,9 +4,14 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import Logo from '#lib/components/Logo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import FeedbackButton from '#lib/components/FeedbackButton.svelte';
+	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+
+	// Beim Anschauen stört der Knopf, im Profil steht das Formular schon auf der Seite.
+	const hideFeedback = $derived(['/film/[id]/anschauen', '/profil'].includes(page.route.id ?? ''));
 </script>
 
 <svelte:head>
@@ -54,6 +59,8 @@
 	<a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>
 	<span class="muted">· Nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</span>
 </footer>
+
+{#if data.user && !hideFeedback}<FeedbackButton />{/if}
 
 <style>
 	.topbar {

@@ -309,3 +309,63 @@ create table if not exists public.stream_keys (
 alter table public.stream_keys enable row level security;
 
 revoke all on public.stream_keys from anon, authenticated;
+
+-- ─────────────────────────────────────────────────────────────
+-- Meldungen: Probleme, die User über das Formular in der App melden.
+-- Schreiben darf jeder angemeldete User im eigenen Namen, lesen und löschen nur Admins.
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.feedback (
+	id bigint generated always as identity primary key,
+	user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+	title text not null check (char_length(trim(title)) between 1 and 100),
+	body text not null check (char_length(trim(body)) between 1 and 2000),
+	page text check (char_length(page) <= 200 and page ~ '^/([^/\\].*)?$'),
+	created_at timestamptz not null default now()
+);
+
+create index if not exists feedback_user_created_idx on public.feedback (user_id, created_at);
+
+alter table public.feedback enable row level security;
+
+revoke all on public.feedback from anon, authenticated;
+grant select, delete on public.feedback to authenticated;
+grant insert (title, body, page) on public.feedback to authenticated;
+
+create policy "User melden im eigenen Namen"
+	on public.feedback for insert
+	to authenticated
+	with check ((select auth.uid()) = user_id);
+
+create policy "Admins lesen Meldungen"
+	on public.feedback for select
+	to authenticated
+	using (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'));
+
+create policy "Admins löschen Meldungen"
+	on public.feedback for delete
+	to authenticated
+	using (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'));
+
+-- Höchstens 10 Meldungen pro User und Tag
+create or replace function public.limit_feedback()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+	if (
+		select count(*) from public.feedback
+		where user_id = new.user_id and created_at > now() - interval '1 day'
+	) >= 10 then
+		raise exception 'Höchstens 10 Meldungen pro Tag' using errcode = 'P0001';
+	end if;
+	return new;
+end;
+$$;
+
+revoke execute on function public.limit_feedback() from public, anon, authenticated;
+
+create trigger limit_feedback
+	before insert on public.feedback
+	for each row execute function public.limit_feedback();
