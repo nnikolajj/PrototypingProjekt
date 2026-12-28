@@ -1,3 +1,5 @@
+import { error, redirect } from '@sveltejs/kit';
+
 /**
  * Hilfsfunktionen rund um Login, eingeloggten User und Profilbild (Supabase).
  */
@@ -28,6 +30,17 @@ export async function getCurrentProfile(locals) {
 		.single();
 
 	return data;
+}
+
+/**
+ * Lässt nur Admins durch, sonst Login oder 403.
+ * @param {App.Locals} locals @param {string} path Seite, auf die es nach dem Login zurückgeht
+ */
+export async function requireAdmin(locals, path) {
+	const me = await getCurrentProfile(locals);
+	if (!me) redirect(303, `/login?weiter=${encodeURIComponent(path)}`);
+	if (me.role !== 'admin') error(403, 'Diese Seite ist nur für Admins.');
+	return me;
 }
 
 /** Rollen wie in der Datenbank (Check-Constraint in supabase/schema.sql). */

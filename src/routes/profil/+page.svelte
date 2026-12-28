@@ -3,6 +3,7 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import AvatarPicker from '#lib/components/AvatarPicker.svelte';
 	import RoleBadge from '#lib/components/RoleBadge.svelte';
+	import FeedbackForm from '#lib/components/FeedbackForm.svelte';
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
 	import TopTen from '#lib/components/TopTen.svelte';
@@ -51,6 +52,7 @@
 				<div class="actions">
 					{#if user.role === 'admin'}
 						<a class="btn btn-ghost" href="/admin">Rollen verwalten</a>
+						<a class="btn btn-ghost" href="/admin/meldungen">Meldungen ({data.reportCount})</a>
 					{/if}
 					<button class="btn btn-ghost" onclick={() => (editing = true)}>Bearbeiten</button>
 					<form method="POST" action="?/logout">
@@ -96,6 +98,11 @@
 			</MovieGrid>
 		</details>
 	</div>
+
+	<section class="card glass report">
+		<h2>Problem melden</h2>
+		<FeedbackForm />
+	</section>
 {/if}
 
 <style>
@@ -134,6 +141,7 @@
 
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
 
@@ -181,6 +189,15 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--text-dim);
+	}
+
+	.report {
+		margin-top: 2.5rem;
+	}
+
+	.report h2 {
+		margin-bottom: 1rem;
+		font-size: 1.15rem;
 	}
 
 	.stars {

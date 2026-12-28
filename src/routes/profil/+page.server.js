@@ -2,10 +2,14 @@ import { fail, redirect } from '@sveltejs/kit';
 import { avatarError, uploadAvatar } from '#lib/server/session.js';
 import { myLists, setTop10 } from '#lib/server/lists.js';
 
-export async function load({ locals }) {
-	const user = await locals.getUser();
+export async function load({ locals, parent }) {
+	const { user } = await parent();
 	if (!user) redirect(303, '/login?weiter=/profil');
-	return { lists: await myLists(locals.supabase, user.id) };
+	const [lists, reports] = await Promise.all([
+		myLists(locals.supabase, user.id),
+		user.role === 'admin' ? locals.supabase.from('feedback').select('id', { count: 'exact', head: true }) : null
+	]);
+	return { lists, reportCount: reports?.count ?? 0 };
 }
 
 export const actions = {
