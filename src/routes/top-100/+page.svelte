@@ -9,7 +9,7 @@
 
 <PageHeader
 	title="Top 100"
-	subtitle="Die bestbewerteten Filme aller Zeiten laut TMDB-Community."
+	subtitle="Die bestbewerteten Filme laut TMDB-Community, ab 5'000 Bewertungen."
 	crumbs={[{ label: 'Startseite', href: '/' }, { label: 'Top 100' }]}
 />
 <MovieGrid movies={data.movies} ranked />
