@@ -53,6 +53,7 @@
 					{#if user.role === 'admin'}
 						<a class="btn btn-ghost" href="/admin">Rollen verwalten</a>
 						<a class="btn btn-ghost" href="/admin/meldungen">Meldungen ({data.reportCount})</a>
+						<a class="btn btn-ghost" href="/admin/film">Film hinzufügen</a>
 					{/if}
 					<button class="btn btn-ghost" onclick={() => (editing = true)}>Bearbeiten</button>
 					<form method="POST" action="?/logout">

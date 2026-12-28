@@ -369,3 +369,14 @@ revoke execute on function public.limit_feedback() from public, anon, authentica
 create trigger limit_feedback
 	before insert on public.feedback
 	for each row execute function public.limit_feedback();
+
+-- ─────────────────────────────────────────────────────────────
+-- Filme hinzufügen: nur Admins, über das Formular unter /admin/film.
+-- Die id vergibt die Datenbank. Ändern und Löschen bleiben über die API gesperrt.
+-- ─────────────────────────────────────────────────────────────
+grant insert (titel, link, detail, gratis, gratis_link, tmdb_id) on public."Filme" to authenticated;
+
+create policy "Admins fügen Filme hinzu"
+	on public."Filme" for insert
+	to authenticated
+	with check (exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin'));
