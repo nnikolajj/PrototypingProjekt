@@ -232,9 +232,18 @@ export async function gratis({ genre = null, sterne = 0, reviews = 0, sort = 'be
 	};
 }
 
-/** Top 100: die ersten 5 Seiten von "top_rated" (je 20 Filme). */
+/** Nach Note sortiert. Mindestens 5000 Bewertungen, sonst stehen unbekannte Filme oben. @param {number} page */
+const topRated = (page) =>
+	tmdb('/discover/movie', {
+		sort_by: 'vote_average.desc',
+		'vote_count.gte': 5000,
+		include_adult: 'false',
+		page
+	});
+
+/** Eine Seite mehr als nötig, weil doppelte Filme wegfallen. */
 export async function top100() {
-	const pages = await Promise.all([1, 2, 3, 4, 5].map((page) => tmdb('/movie/top_rated', { page })));
+	const pages = await Promise.all([1, 2, 3, 4, 5, 6].map(topRated));
 	return mergePages(pages).slice(0, 100);
 }
 
@@ -279,7 +288,7 @@ async function buildTileImages(day) {
 	const [perGenre, popular, top, neu, frei] = await Promise.all([
 		Promise.all(list.map((g) => byGenre(g.id).then((r) => r.movies))),
 		tmdb('/movie/popular', { region: REGION }).then((d) => d.results.map(slim)),
-		tmdb('/movie/top_rated').then((d) => d.results.map(slim)),
+		topRated(1).then((d) => d.results.map(slim)),
 		newest(),
 		gratis({}).then((r) => r.movies)
 	]);
