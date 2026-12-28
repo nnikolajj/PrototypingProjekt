@@ -228,6 +228,11 @@ img {
 	color: var(--text-dim);
 }
 
+.empty-state {
+	text-align: center;
+	padding: 3rem 0;
+}
+
 /* ---------- Formulare ---------- */
 
 .field {
