@@ -1,3 +1,12 @@
-# allow crawling everything by default
+# Film- und Personen-Seiten verlinken endlos aufeinander. Bots sollen ihnen nicht folgen,
+# weil jede Anfrage zum Tageslimit von Cloudflare Workers zählt.
 User-agent: *
-Disallow:
+Disallow: /film/
+Disallow: /person/
+Disallow: /suche
+Disallow: /api/
+Disallow: /login
+Disallow: /profil
+Disallow: /u
+Disallow: /admin
+Disallow: /*?
