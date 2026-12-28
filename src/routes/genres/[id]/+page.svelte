@@ -1,6 +1,7 @@
 <script>
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import MovieGrid from '#lib/components/MovieGrid.svelte';
+	import MovieFilters from '#lib/components/MovieFilters.svelte';
 	import Pager from '#lib/components/Pager.svelte';
 
 	let { data } = $props();
@@ -10,7 +11,7 @@
 
 <PageHeader
 	title={data.genre.name}
-	subtitle="Die beliebtesten Filme im Genre {data.genre.name}."
+	subtitle="Filme im Genre {data.genre.name}."
 	crumbs={[
 		{ label: 'Startseite', href: '/' },
 		{ label: 'Genres', href: '/genres' },
@@ -18,6 +19,19 @@
 	]}
 />
 
-<MovieGrid movies={data.movies} />
+<MovieFilters
+	filter={data.filter}
+	options={data.options}
+	genres={data.subgenres}
+	genreKey="subgenre"
+	genreLabel="Subgenre"
+	total={data.total}
+/>
 
-<Pager page={data.page} totalPages={data.totalPages} />
+{#if data.movies.length}
+	<MovieGrid movies={data.movies} />
+
+	<Pager page={data.filter.page} totalPages={data.totalPages} />
+{:else}
+	<p class="empty-state muted">Keine Filme mit diesen Filtern gefunden.</p>
+{/if}

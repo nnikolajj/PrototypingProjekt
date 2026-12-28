@@ -187,42 +187,31 @@ export async function genres() {
 	return /** @type {{id:number,name:string}[]} */ (genres);
 }
 
-/** @param {number} genreId @param {number} page */
-export async function byGenre(genreId, page = 1) {
-	const data = await tmdb('/discover/movie', {
-		with_genres: genreId,
-		sort_by: 'popularity.desc',
-		'vote_count.gte': 100,
-		page
-	});
-	return { movies: data.results.map(slim), totalPages: Math.min(data.total_pages, 500) };
-}
-
-export const GRATIS_SORTS = /** @type {const} */ ({
+export const SORTS = /** @type {const} */ ({
 	beliebt: 'popularity.desc',
 	bewertung: 'vote_average.desc',
 	neuste: 'primary_release_date.desc'
 });
 
 /**
- * @param {{ genre?: number | null, sterne?: number, reviews?: number,
- *   sort?: keyof typeof GRATIS_SORTS, page?: number }} filter
+ * Filme nach Filter. Mehrere Genres: der Film muss alle haben.
+ * @param {{ genres?: number[], sterne?: number, reviews?: number,
+ *   sort?: keyof typeof SORTS, page?: number, gratis?: boolean }} filter
  */
-export async function gratis({ genre = null, sterne = 0, reviews = 0, sort = 'beliebt', page = 1 }) {
+export async function discover({ genres = [], sterne = 0, reviews = 0, sort = 'beliebt', page = 1, gratis = false }) {
 	/** @type {Record<string, string | number>} */
-	const params = {
-		watch_region: REGION,
-		with_watch_monetization_types: 'free|ads',
-		sort_by: GRATIS_SORTS[sort],
-		page
-	};
-	if (genre) params.with_genres = genre;
+	const params = { sort_by: SORTS[sort], page };
+	if (gratis) {
+		params.watch_region = REGION;
+		params.with_watch_monetization_types = 'free|ads';
+	}
+	if (genres.length) params.with_genres = genres.join(',');
 	if (sterne) params['vote_average.gte'] = sterne;
 	// Nach Bewertung sortiert mindestens 50 Reviews, sonst stehen Filme mit 1 × 10 Sternen oben
 	const minReviews = sort === 'bewertung' ? Math.max(reviews, 50) : reviews;
 	if (minReviews) params['vote_count.gte'] = minReviews;
 	// Nach Datum sortiert keine angekündigten Filme aus der Zukunft zeigen
-	if (sort === 'neuste') params['primary_release_date.lte'] = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+	if (sort === 'neuste') params['primary_release_date.lte'] = swissDay();
 
 	const data = await tmdb('/discover/movie', params);
 	return {
@@ -277,11 +266,11 @@ async function buildTileImages(day) {
 	const rand = seededRandom(`kacheln-${day}`);
 	const list = await genres();
 	const [perGenre, popular, top, neu, frei] = await Promise.all([
-		Promise.all(list.map((g) => byGenre(g.id).then((r) => r.movies))),
+		Promise.all(list.map((g) => discover({ genres: [g.id], reviews: 100 }).then((r) => r.movies))),
 		tmdb('/movie/popular', { region: REGION }).then((d) => d.results.map(slim)),
 		tmdb('/movie/top_rated').then((d) => d.results.map(slim)),
 		newest(),
-		gratis({}).then((r) => r.movies)
+		discover({ gratis: true }).then((r) => r.movies)
 	]);
 	return {
 		genres: Object.fromEntries(list.map((g, i) => [g.id, pickBackdrop(perGenre[i], rand)])),
