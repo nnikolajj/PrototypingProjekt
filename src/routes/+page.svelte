@@ -20,6 +20,18 @@
 		{ key: 'alle', href: '/genres', label: 'Genres', sub: 'Nach Stimmung durchschauen', icon: '🎭' }
 	]);
 
+	// Eigene Anfrage: Kacheln und Map zusammen kämen über das Cloudflare-Limit von 50 Anfragen pro Aufruf.
+	/** @type {Promise<any> | null} */
+	let mapData = $state(null);
+	const mapId = $derived(data.picks[0]?.id);
+	$effect(() => {
+		if (!mapId) return;
+		mapData = fetch(`/api/map/${mapId}`).then((r) => {
+			if (!r.ok) throw new Error('Map konnte nicht geladen werden');
+			return r.json();
+		});
+	});
+
 	/** @type {HTMLOListElement | undefined} */
 	let picksEl = $state();
 	let active = $state(0);
@@ -104,7 +116,7 @@
 			<p class="muted lead">
 				Filme, die Fans von <strong>{data.picks[0]?.title}</strong> auch mögen – je näher, desto ähnlicher.
 			</p>
-			{#await data.map}
+			{#await mapData}
 				<div class="map-skeleton glass">Map wird geladen …</div>
 			{:then map}
 				{#if map}<MovieMap data={map} searchable />{/if}

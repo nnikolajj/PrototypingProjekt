@@ -390,14 +390,15 @@ export async function movie(id) {
 	};
 }
 
-/** Kleiner Zwischenspeicher, damit die Map nicht bei jedem Seitenaufruf 17 TMDB-Anfragen macht. */
+/** Kleiner Zwischenspeicher, damit die Map nicht bei jedem Seitenaufruf rund 25 TMDB-Anfragen macht. */
 const MAP_TTL = 60 * 60 * 1000;
 /** @type {Map<number, { at: number, data: Promise<any> }>} */
 const mapCache = new Map();
 
 /**
  * Film-Map mit drei Ebenen rund um einen Film:
- * Ebene 1 = Empfehlungen zum Film, Ebene 2 = deren Empfehlungen, Ebene 3 = noch eine Stufe weiter.
+ * Ebene 1 = passendste Filme (Empfehlung, Regie, Genre, Themen, Bewertung), Ebene 2 = deren Empfehlungen,
+ * Ebene 3 = noch eine Stufe weiter.
  * Jeder Knoten kennt seinen "parent", damit das Layout Äste bilden kann.
  * @param {number | string} centerId
  */
@@ -413,53 +414,247 @@ export function movieMap(centerId) {
 	return data;
 }
 
+const RING1_SIZE = 12;
+/** Plätze im innersten Ring für bekannte, gut bewertete Filme des Genres. */
+const CLASSICS = 2;
+
+/** Je seltener ein Genre, desto mehr sagt es über die Ähnlichkeit aus (Standard: 1). @type {Record<number, number>} */
+const GENRE_WEIGHT = {
+	37: 4,
+	10752: 3,
+	27: 2.5,
+	16: 2.5,
+	10402: 2.5,
+	36: 2,
+	878: 2,
+	14: 1.6,
+	9648: 1.6,
+	10749: 1.4,
+	80: 1.4,
+	10751: 1.2,
+	53: 0.8,
+	18: 0.5
+};
+/** @param {number} id */
+const genreWeight = (id) => GENRE_WEIGHT[id] ?? 1;
+/** @param {number[]} ids */
+const weightSum = (ids) => ids.reduce((sum, id) => sum + genreWeight(id), 0);
+
+/** @type {Record<number, string>} */
+const GENRE_NAMES = {
+	...Object.fromEntries(PROGRAM_GENRES.map((g) => [g.id, g.name])),
+	36: 'Historie',
+	99: 'Dokumentarfilm',
+	10402: 'Musik',
+	10770: 'TV-Film'
+};
+
+/** Gemeinsame Genres zweier Filme, 0 bis 1. @param {number[]} a @param {number[]} b */
+function genreOverlap(a, b) {
+	const all = weightSum([...new Set([...a, ...b])]);
+	return all ? weightSum(a.filter((id) => b.includes(id))) / all : 0;
+}
+
+/**
+ * Wie gut passt ein Film zum Film in der Mitte?
+ * @param {any} m
+ * @param {{ genres: number[], rank?: number, sameDirector?: boolean, sameKeywords?: boolean }} context
+ *   rank = Platz in den TMDB-Empfehlungen
+ */
+function similarity(m, { genres, rank, sameDirector, sameKeywords }) {
+	const recommended = rank === undefined ? 0 : 3 - rank * 0.08;
+	const votes = m.vote_count ?? 0;
+	const known = Math.min(1, Math.log10(votes + 1) / 4) * 1.5;
+	const good = Math.max(0, (m.vote_average ?? 0) - 6) * 0.4;
+	const obscure = !recommended && votes < 100 ? -3 : 0;
+	return (
+		recommended +
+		(sameDirector ? 1.5 : 0) +
+		(sameKeywords ? 0.8 : 0) +
+		genreOverlap(genres, m.genre_ids ?? []) * 3 +
+		known +
+		good +
+		obscure
+	);
+}
+
 /** @param {number} centerId */
 async function buildMap(centerId) {
-	/** @param {any[] | undefined} list @param {number} n */
-	const usable = (list, n) => (list ?? []).filter((m) => m.poster_path).slice(0, n);
-	/** @param {number} id */
-	const recs = (id) =>
-		tmdb(`/movie/${id}/recommendations`).then(
-			(r) => r.results,
-			() => []
-		);
+	/** @param {string} path @param {Record<string, string | number>} [params] */
+	const optional = (path, params) => tmdb(path, params).catch(() => null);
 
-	const center = await tmdb(`/movie/${centerId}`, { append_to_response: 'recommendations' });
+	const center = await tmdb(`/movie/${centerId}`, {
+		append_to_response: 'recommendations,credits,keywords'
+	});
+	/** @type {number[]} */
+	const genres = center.genres.map((/** @type {any} */ g) => g.id);
+	const mainGenre = [...genres].sort((a, b) => genreWeight(b) - genreWeight(a))[0];
+	const directors = crewWith(center.credits?.crew, DIRECTING).slice(0, 2);
+	const keywords = (center.keywords?.keywords ?? []).slice(0, 12).map((/** @type {any} */ k) => k.id);
+
+	const [classicPage, keywordPage, ...directorPages] = await Promise.all([
+		mainGenre &&
+			optional('/discover/movie', {
+				with_genres: mainGenre,
+				sort_by: 'vote_average.desc',
+				'vote_count.gte': 1500,
+				include_adult: 'false'
+			}),
+		mainGenre &&
+			keywords.length &&
+			optional('/discover/movie', {
+				with_genres: mainGenre,
+				with_keywords: keywords.join('|'),
+				sort_by: 'vote_count.desc',
+				include_adult: 'false'
+			}),
+		...directors.map((d) => optional(`/person/${d.id}/movie_credits`))
+	]);
+
+	/** Bekannte Regie pro Film. @type {Map<number, Set<number>>} */
+	const directedBy = new Map();
+	/** @param {number} movieId @param {number} personId */
+	const addDirector = (movieId, personId) => {
+		directedBy.set(movieId, (directedBy.get(movieId) ?? new Set()).add(personId));
+	};
+
+	/** @type {any[]} */
+	const recommended = center.recommendations?.results ?? [];
+	/** @type {any[]} */
+	const classics = classicPage?.results ?? [];
+	/** @type {any[]} */
+	const themed = keywordPage?.results ?? [];
+	const directed = directorPages.flatMap((page, i) =>
+		(page?.crew ?? []).filter((/** @type {any} */ c) => c.job === 'Director').map((/** @type {any} */ m) => {
+			addDirector(m.id, directors[i].id);
+			return m;
+		})
+	);
+	directors.forEach((d) => addDirector(center.id, d.id));
+
+	const classicIds = new Set(classics.map((m) => m.id));
+	const themedIds = new Set(themed.map((m) => m.id));
+	/** @param {any} m @param {number} [rank] */
+	const score = (m, rank) =>
+		similarity(m, {
+			genres,
+			rank,
+			sameDirector: directors.some((d) => directedBy.get(m.id)?.has(d.id)),
+			sameKeywords: themedIds.has(m.id)
+		});
+
+	/** Empfehlungen eines Films, die passendsten zuerst. @param {any[] | undefined} list */
+	const byScore = (list) =>
+		(list ?? [])
+			.map((m, rank) => ({ m, s: score(m, rank) }))
+			.filter(({ m }) => m.poster_path)
+			.sort((a, b) => b.s - a.s)
+			.map(({ m }) => m);
 
 	/** @type {Map<number, any>} */
-	const nodes = new Map([[center.id, { ...slim(center), ring: 0, parent: null }]]);
-	/** @type {{source:number,target:number}[]} */
+	const nodes = new Map();
+	/** @type {{source:number,target:number,director?:boolean}[]} */
 	const links = [];
 
-	/** @param {any} m @param {number} ring @param {number} parent */
+	/** @param {any} m @param {number} ring @param {any} parent */
+	const reason = (m, ring, parent) => {
+		if (ring === 0) return '';
+		const director = directors.find((d) => directedBy.get(m.id)?.has(d.id));
+		if (director) return `Auch von ${director.name}`;
+		if (ring > 1 || recommended.some((r) => r.id === m.id)) return `Empfohlen zu «${parent.title}»`;
+		if (themedIds.has(m.id)) return `Ähnliche Themen wie «${parent.title}»`;
+		return `Bekannter Film im Genre ${GENRE_NAMES[mainGenre] ?? 'dieses Films'}`;
+	};
+
+	/** @param {any} m @param {number} ring @param {any} parent */
 	const add = (m, ring, parent) => {
 		if (nodes.has(m.id)) {
 			// Schon vorhanden: nur Querverbindung zeichnen (zeigt Verwandtschaft).
-			if (nodes.get(m.id).ring !== 0) links.push({ source: parent, target: m.id });
+			if (nodes.get(m.id).ring !== 0) links.push({ source: parent.id, target: m.id });
 			return false;
 		}
-		nodes.set(m.id, { ...slim(m), ring, parent });
-		links.push({ source: parent, target: m.id });
+		/** @type {number[]} */
+		const genreIds = m.genre_ids ?? genres;
+		nodes.set(m.id, {
+			...slim(m),
+			overview: m.overview ?? '',
+			genreIds,
+			genres: genreIds.map((id) => GENRE_NAMES[id]).filter(Boolean),
+			ring,
+			parent: parent?.id ?? null,
+			reason: reason(m, ring, parent)
+		});
+		if (parent) links.push({ source: parent.id, target: m.id });
 		return true;
 	};
+	/**
+	 * Hängt bis zu n neue Filme an einen Film. Schon vorhandene unter den ersten n werden nur verbunden.
+	 * @param {any[] | undefined} list @param {number} n @param {number} ring @param {any} parent
+	 */
+	const branch = (list, n, ring, parent) => {
+		/** @type {any[]} */
+		const added = [];
+		byScore(list).forEach((m, i) => {
+			if (added.length < n && (i < n || !nodes.has(m.id)) && add(m, ring, parent)) added.push(m);
+		});
+		return added;
+	};
+	add(center, 0, null);
 
-	// Ebene 1: bis zu 10 direkte Empfehlungen
-	const ring1 = usable(center.recommendations?.results, 10).filter((m) => add(m, 1, center.id));
+	// Ebene 1: die passendsten Filme aus allen Quellen
+	const pool = new Map([...recommended, ...directed, ...classics, ...themed].map((m) => [m.id, m]));
+	pool.delete(center.id);
+	const rankOf = new Map(recommended.map((m, i) => [m.id, i]));
+	const ranked = [...pool.values()]
+		.filter((m) => m.poster_path)
+		.map((m) => ({ m, s: score(m, rankOf.get(m.id)) }))
+		.sort((a, b) => b.s - a.s)
+		.map(({ m }) => m);
+	const top = ranked.slice(0, RING1_SIZE);
+	const missing = Math.max(0, CLASSICS - top.filter((m) => classicIds.has(m.id)).length);
+	const extra = ranked
+		.slice(RING1_SIZE)
+		.filter((m) => classicIds.has(m.id) && genreOverlap(genres, m.genre_ids ?? []) >= 0.3)
+		.slice(0, missing);
+	const ring1 = [...top.slice(0, RING1_SIZE - extra.length), ...extra];
+	ring1.forEach((m) => add(m, 1, center));
 
-	// Ebene 2: je 4 Empfehlungen pro Film aus Ebene 1
-	const second = await Promise.all(ring1.map((m) => recs(m.id)));
+	// Ebene 2: je 3 neue Empfehlungen pro Film aus Ebene 1
+	const second = await Promise.all(
+		ring1.map((m) => optional(`/movie/${m.id}`, { append_to_response: 'recommendations,credits' }))
+	);
 	/** @type {any[]} */
 	const ring2 = [];
-	second.forEach((list, i) => {
-		for (const m of usable(list, 4)) if (add(m, 2, ring1[i].id)) ring2.push(m);
+	second.forEach((detail, i) => {
+		for (const d of crewWith(detail?.credits?.crew, DIRECTING)) addDirector(ring1[i].id, d.id);
+		ring2.push(...branch(detail?.recommendations?.results, 3, 2, ring1[i]));
 	});
 
-	// Ebene 3: von den 8 bekanntesten Filmen aus Ebene 2 je 3 weitere
+	// Ebene 3: von den 8 bekanntesten Filmen aus Ebene 2 je 3 neue
 	const seeds = [...ring2].sort((a, b) => b.popularity - a.popularity).slice(0, 8);
-	const third = await Promise.all(seeds.map((m) => recs(m.id)));
-	third.forEach((list, i) => {
-		for (const m of usable(list, 3)) add(m, 3, seeds[i].id);
-	});
+	const third = await Promise.all(seeds.map((m) => optional(`/movie/${m.id}/recommendations`)));
+	third.forEach((page, i) => branch(page?.results, 3, 3, seeds[i]));
 
+	linkDirectors([...nodes.values()], links, directedBy);
 	return { nodes: [...nodes.values()], links };
+}
+
+/**
+ * Verbindet Filme mit gleicher Regie, wenn sie auch ein Genre teilen.
+ * @param {any[]} nodes
+ * @param {{source:number,target:number,director?:boolean}[]} links
+ * @param {Map<number, Set<number>>} directedBy
+ */
+function linkDirectors(nodes, links, directedBy) {
+	nodes.forEach((a, i) => {
+		for (const b of nodes.slice(i + 1)) {
+			const sameDirector = [...(directedBy.get(a.id) ?? [])].some((d) => directedBy.get(b.id)?.has(d));
+			if (!sameDirector || !genreOverlap(a.genreIds, b.genreIds)) continue;
+			const link = links.find(
+				(l) => (l.source === a.id && l.target === b.id) || (l.source === b.id && l.target === a.id)
+			);
+			if (link) link.director = true;
+			else links.push({ source: a.id, target: b.id, director: true });
+		}
+	});
 }
