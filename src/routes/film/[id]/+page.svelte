@@ -45,6 +45,18 @@
 		return data.user ? ziel : `/login?weiter=${encodeURIComponent(ziel)}`;
 	});
 
+	const p = $derived(m.providers);
+	const groups = $derived(
+		p
+			? [
+					{ label: 'Gratis', items: p.free },
+					{ label: 'Im Abo', items: p.flatrate },
+					{ label: 'Leihen', items: p.rent },
+					{ label: 'Kaufen', items: p.buy }
+				].filter((g) => g.items.length)
+			: []
+	);
+
 	const CAST_SHORT = 8;
 	let allCast = $state(false);
 
@@ -198,6 +210,26 @@
 				<SegmentedControl options={versions} bind:value={version} name="version" label="Version" />
 			</div>
 		{/if}
+		<div class="where glass">
+			<h2 class="section-title">Wo kann ich den Film sonst noch schauen?</h2>
+			{#if groups.length}
+				{#each groups as g (g.label)}
+					<div class="group">
+						<span class="label muted">{g.label}</span>
+						<div class="logos">
+							{#each g.items as prov (prov.provider_id)}
+								<a href={p?.link} target="_blank" rel="noreferrer" class="prov" title={prov.provider_name}>
+									<img src={img(prov.logo_path, 'w92')} alt={prov.provider_name} />
+								</a>
+							{/each}
+						</div>
+					</div>
+				{/each}
+				<p class="credit muted">Streaming-Daten von JustWatch via TMDB (Region Schweiz).</p>
+			{:else}
+				<p class="muted">Aktuell bei keinem Anbieter in der Schweiz verfügbar.</p>
+			{/if}
+		</div>
 		{#if data.adminLink}
 			<a class="btn btn-ghost admin-link" href={data.adminLink.href}>{data.adminLink.label}</a>
 		{/if}
@@ -415,6 +447,44 @@
 
 	.versions {
 		margin-top: 0.75rem;
+	}
+
+	.where {
+		margin-top: 1.25rem;
+		padding: 1.25rem;
+	}
+
+	.group {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+
+	.label {
+		flex: 0 0 70px;
+		font-size: 0.85rem;
+	}
+
+	.logos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.prov img {
+		width: 48px;
+		height: 48px;
+		border-radius: 12px;
+		transition: transform 0.2s;
+	}
+
+	.prov:hover img {
+		transform: scale(1.08);
+	}
+
+	.credit {
+		margin: 0.5rem 0 0;
 	}
 
 	.admin-link {

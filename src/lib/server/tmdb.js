@@ -380,7 +380,11 @@ export async function movie(id) {
 			rent: providers.rent ?? [],
 			buy: providers.buy ?? [],
 			// Gratis (free) und gratis mit Werbung (ads)
-			free: [...(providers.free ?? []), ...(providers.ads ?? [])]
+			free: [
+				...new Map(
+					[...(providers.free ?? []), ...(providers.ads ?? [])].map((/** @type {any} */ p) => [p.provider_id, p])
+				).values()
+			]
 		},
 		recommendations: (m.recommendations?.results ?? []).slice(0, 12).map(slim)
 	};

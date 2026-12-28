@@ -1,26 +1,13 @@
 <script>
 	import Breadcrumb from '#lib/components/Breadcrumb.svelte';
-	import { img } from '#lib/tmdb-image.js';
 	import VoePlayer from '#lib/components/VoePlayer.svelte';
 
 
 	let { data } = $props();
 	const m = $derived(data.movie);
 	const genre = $derived(m.genres[0]);
-	const p = $derived(m.providers);
 
 	let lightsOff = $state(false);
-
-	const groups = $derived(
-		p
-			? [
-					{ label: 'Gratis', items: p.free },
-					{ label: 'Im Abo', items: p.flatrate },
-					{ label: 'Leihen', items: p.rent },
-					{ label: 'Kaufen', items: p.buy }
-				].filter((g) => g.items.length)
-			: []
-	);
 </script>
 
 <svelte:head><title>{m.title} anschauen · Bragirium</title></svelte:head>
@@ -51,27 +38,6 @@
 <div class="player glass" class:spot={lightsOff}>
 	<VoePlayer src={data.stream} />
 </div>
-
-<section class="where glass">
-	<h2 class="section-title">Wo kann ich den ganzen Film schauen?</h2>
-	{#if groups.length}
-		{#each groups as g}
-			<div class="group">
-				<span class="label muted">{g.label}</span>
-				<div class="logos">
-					{#each g.items as prov (prov.provider_id)}
-						<a href={p?.link} target="_blank" rel="noreferrer" class="prov" title={prov.provider_name}>
-							<img src={img(prov.logo_path, 'w92')} alt={prov.provider_name} />
-						</a>
-					{/each}
-				</div>
-			</div>
-		{/each}
-		<p class="credit muted">Streaming-Daten von JustWatch via TMDB (Region Schweiz).</p>
-	{:else}
-		<p class="muted">Aktuell bei keinem Anbieter in der Schweiz verfügbar.</p>
-	{/if}
-</section>
 
 <style>
 	.dimmer {
@@ -126,43 +92,5 @@
 		height: 100%;
 		border: 0;
 		object-fit: cover;
-	}
-
-	.where {
-		margin-top: 2rem;
-		padding: 1.5rem;
-	}
-
-	.group {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin-bottom: 1rem;
-	}
-
-	.label {
-		width: 70px;
-		font-size: 0.85rem;
-	}
-
-	.logos {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-	}
-
-	.prov img {
-		width: 48px;
-		height: 48px;
-		border-radius: 12px;
-		transition: transform 0.2s;
-	}
-
-	.prov:hover img {
-		transform: scale(1.08);
-	}
-
-	.credit {
-		margin: 0.5rem 0 0;
 	}
 </style>
