@@ -1,8 +1,8 @@
 <script>
+	import { page } from '$app/state';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import MovieGrid from '#lib/components/MovieGrid.svelte';
 	import MovieFilters from '#lib/components/MovieFilters.svelte';
-	import Pager from '#lib/components/Pager.svelte';
+	import MovieFeed from '#lib/components/MovieFeed.svelte';
 
 	let { data } = $props();
 </script>
@@ -18,9 +18,9 @@
 <MovieFilters filter={data.filter} options={data.options} genres={data.genres} total={data.total} />
 
 {#if data.movies.length}
-	<MovieGrid movies={data.movies} />
-
-	<Pager page={data.filter.page} totalPages={data.totalPages} />
+	{#key page.url.href}
+		<MovieFeed movies={data.movies} page={data.filter.page} totalPages={data.totalPages} />
+	{/key}
 {:else}
 	<p class="empty-state muted">Keine Gratis-Filme mit diesen Filtern gefunden.</p>
 {/if}
