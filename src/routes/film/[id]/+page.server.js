@@ -1,16 +1,27 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { movie } from '#lib/server/tmdb.js';
 import { movieStatus, saveMovie } from '#lib/server/lists.js';
+import { findFilmId } from '#lib/server/films.js';
+import { getCurrentProfile } from '#lib/server/session.js';
 
 export async function load({ params, locals }) {
 	if (!/^\d+$/.test(params.id)) error(404, 'Film nicht gefunden');
-	const user = await locals.getUser();
+	const user = await getCurrentProfile(locals);
 	const [m, status] = await Promise.all([
 		movie(params.id),
 		user ? movieStatus(locals.supabase, user.id, Number(params.id)) : null
 	]);
 	const gratisLink = m.providers?.free.length ? m.providers.link : null;
-	return { movie: m, gratisLink, status };
+
+	/** Für den Admin-Knopf: derselbe Eintrag, den «Anschauen» abspielt, sonst Formular zum Hinzufügen. */
+	let adminLink = null;
+	if (user?.role === 'admin') {
+		const filmId = await findFilmId(locals.supabase, [m.title, m.originalTitle]);
+		adminLink = filmId
+			? { label: 'Film bearbeiten', href: `/admin/film/${filmId}?film=${m.id}` }
+			: { label: 'Film hinzufügen', href: `/admin/film?${new URLSearchParams({ film: String(m.id), titel: m.title })}` };
+	}
+	return { movie: m, gratisLink, status, adminLink };
 }
 
 /** @param {{ params: { id: string }, locals: App.Locals }} event */
