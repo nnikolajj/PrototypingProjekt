@@ -33,7 +33,7 @@
 
 	// ── Geometrie ────────────────────────────────────────────────
 	/** Abstand der Ringe zur Mitte (Weltkoordinaten) */
-	const RING_DIST = [0, 220, 350, 450];
+	const RING_DIST = [0, 270, 470, 630];
 	/** Radius der Kreise pro Ring */
 	const NODE_R = [66, 44, 32, 25];
 	/** Schriftgrösse der Titel in Bildschirm-Pixeln (bleibt beim Zoomen gleich) */
@@ -94,7 +94,7 @@
 					let dx = b.x - a.x;
 					let dy = b.y - a.y;
 					const dist = Math.hypot(dx, dy) || 0.01;
-					const min = a.r + b.r + 48;
+					const min = a.r + b.r + 56;
 					if (dist >= min * 1.6) continue;
 					dx /= dist;
 					dy /= dist;
@@ -858,6 +858,12 @@
 	.small {
 		padding: 0.35rem 0.8rem;
 		font-size: 0.8rem;
+	}
+
+	.legend {
+		padding: 0.3rem 0.7rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
 	}
 
 	.legend::before {
