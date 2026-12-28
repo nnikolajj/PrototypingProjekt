@@ -1,18 +1,20 @@
 <!--
 	Interaktive Film-Map: Der Film in der Mitte, ähnliche Filme in Ringen drumherum.
-	Ring 1 = direkte Empfehlungen, Ring 2 und 3 = Empfehlungen der Empfehlungen.
+	Ring 1 = passendste Filme, Ring 2 und 3 = deren Empfehlungen.
+	Ein Klick auf einen Film öffnet eine Karte mit Infos.
 	Bedienung wie eine Karte: ziehen zum Verschieben, Zoom mit +/−, Doppelklick,
 	Pinch oder Strg/⌘ + Scrollrad. Titel erscheinen nur, wo sie Platz haben –
 	je weiter man hineinzoomt, desto mehr.
 -->
 <script>
-	import { goto } from '$app/navigation';
+	import { tick } from 'svelte';
+	import { page } from '$app/state';
 	import { img } from '#lib/tmdb-image.js';
 	import MapSearch from '#lib/components/MapSearch.svelte';
 
 	/**
-	 * @typedef {{id:number,title:string,poster:string|null,year:string,ring:number,parent:number|null,popularity:number}} MapMovie
-	 * @typedef {{nodes: MapMovie[], links: {source:number,target:number}[]}} MapData
+	 * @typedef {{id:number,title:string,poster:string|null,year:string,ring:number,parent:number|null,popularity:number,rating:number,overview:string,genres:string[],reason:string}} MapMovie
+	 * @typedef {{nodes: MapMovie[], links: {source:number,target:number,director?:boolean}[]}} MapData
 	 * @typedef {MapMovie & {x:number,y:number,r:number}} Placed
 	 */
 
@@ -36,6 +38,8 @@
 	const NODE_R = [66, 44, 32, 25];
 	/** Schriftgrösse der Titel in Bildschirm-Pixeln (bleibt beim Zoomen gleich) */
 	const FONT = [16, 12.5, 11.5, 11];
+	/** Schriftgrösse der Bewertung am Posterrand (Weltkoordinaten, wächst beim Zoomen mit) */
+	const BADGE = [17, 11.5, 10, 10];
 	const MIN_K = 0.2;
 	const MAX_K = 2.5;
 
@@ -116,15 +120,16 @@
 		}
 
 		const links = d.links
-			.map((l) => ({ s: byId.get(l.source), t: byId.get(l.target) }))
+			.map((l) => ({ s: byId.get(l.source), t: byId.get(l.target), director: !!l.director }))
 			.filter((l) => l.s && l.t)
-			.map(({ s, t }) => ({
+			.map(({ s, t, director }) => ({
 				x1: /** @type {Placed} */ (s).x,
 				y1: /** @type {Placed} */ (s).y,
 				x2: /** @type {Placed} */ (t).x,
 				y2: /** @type {Placed} */ (t).y,
 				sid: /** @type {Placed} */ (s).id,
 				tid: /** @type {Placed} */ (t).id,
+				director,
 				main: /** @type {Placed} */ (t).parent === /** @type {Placed} */ (s).id
 			}));
 
@@ -258,6 +263,8 @@
 			// Nach dem Ziehen keinen "Klick" auf einen Film auslösen
 			suppressClick = moved > 6;
 			setTimeout(() => (suppressClick = false), 0);
+			// Klick neben einen Film schliesst die Karte
+			if (!suppressClick && !(/** @type {Element} */ (e.target)).closest?.('.node')) selected = null;
 		} else {
 			startGesture();
 		}
@@ -314,7 +321,7 @@
 			const fs = FONT[n.ring];
 			const text = label(n.title);
 			const bw = text.length * fs * 0.56 + 6;
-			const top = (n.y + n.r) * k + 4;
+			const top = (n.y + n.r + BADGE[n.ring] * 0.8) * k + 3;
 			const box = { x1: n.x * k - bw / 2, y1: top, x2: n.x * k + bw / 2, y2: top + fs * 1.3 };
 
 			const hitsLabel = boxes.some(
@@ -340,11 +347,44 @@
 	}
 
 	// ── Navigation in der Map ────────────────────────────────────
-	/** @param {MapMovie} node */
-	async function select(node) {
+	/** @type {number | null} */
+	let selected = $state(null);
+	const selectedNode = $derived(layout.nodes.find((n) => n.id === selected));
+	/** @type {HTMLElement | undefined} */
+	let cardEl = $state();
+	/** @type {HTMLButtonElement | undefined} */
+	let closeEl = $state();
+	/** @type {SVGGElement | null} */
+	let opener = null;
+
+	/** @param {Placed} node @param {SVGGElement} el */
+	async function select(node, el) {
 		if (suppressClick) return;
-		if (node.ring === 0) return goto(`/film/${node.id}`);
-		await loadMap(node.id);
+		selected = node.id;
+		opener = el;
+		await tick();
+		closeEl?.focus({ preventScroll: true });
+		revealNode(node);
+	}
+
+	function closeCard() {
+		if (selected === null) return;
+		selected = null;
+		opener?.focus({ preventScroll: true });
+	}
+
+	/** Verschiebt die Map, falls die Karte den gewählten Film verdeckt. @param {Placed} n */
+	function revealNode(n) {
+		if (!cardEl) return;
+		const gap = n.r * view.k + 16;
+		const sx = w / 2 + view.tx + n.x * view.k;
+		const sy = h / 2 + view.ty + n.y * view.k;
+		const below = cardEl.offsetLeft < w / 3;
+		const dx = below ? 0 : Math.min(0, cardEl.offsetLeft - gap - sx);
+		const dy = below ? Math.min(0, cardEl.offsetTop - gap - sy) : 0;
+		if (!dx && !dy) return;
+		takeControl();
+		fly(() => (cam = { ...cam, tx: cam.tx + dx, ty: cam.ty + dy }));
 	}
 
 	/** Baut die Map neu um einen Film auf. @param {number} id */
@@ -354,6 +394,7 @@
 			const res = await fetch(`/api/map/${id}`);
 			if (res.ok) {
 				override = await res.json();
+				selected = null;
 				resetView();
 			}
 		} finally {
@@ -392,13 +433,15 @@
 		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 		initial;
 		override = null;
+		selected = null;
 		resetView();
 	});
 
+	const hasDirectorLinks = $derived(layout.links.some((l) => l.director));
 	const hoveredNode = $derived(layout.nodes.find((n) => n.id === hovered));
 </script>
 
-<svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} onpointercancel={onPointerUp} />
+<svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} onpointercancel={onPointerUp} onkeydown={(e) => e.key === 'Escape' && closeCard()} />
 
 <div class="map glass" class:loading bind:clientWidth={w} bind:clientHeight={h}>
 	<svg
@@ -439,7 +482,8 @@
 					x2={l.x2}
 					y2={l.y2}
 					class:cross={!l.main}
-					class:hot={hovered === l.sid || hovered === l.tid}
+					class:director={l.director}
+					class:hot={[l.sid, l.tid].some((id) => id === hovered || id === selected)}
 					vector-effect="non-scaling-stroke"
 				/>
 			{/each}
@@ -448,14 +492,15 @@
 				<g
 					class="node ring-{n.ring}"
 					class:focused={focused === n.id}
+					class:selected={selected === n.id}
 					class:dim={(hovered !== null && hovered !== n.id) || (focused !== null && focused !== n.id)}
 					onmouseenter={() => (hovered = n.id)}
 					onmouseleave={() => (hovered = null)}
-					onclick={() => select(n)}
-					onkeydown={(e) => e.key === 'Enter' && select(n)}
+					onclick={(e) => select(n, e.currentTarget)}
+					onkeydown={(e) => e.key === 'Enter' && select(n, e.currentTarget)}
 					tabindex="0"
 					role="button"
-					aria-label={n.ring === 0 ? `${n.title} – Infoseite öffnen` : `${n.title} – Map zentrieren`}
+					aria-label="{n.title} – Infos anzeigen"
 				>
 					<circle cx={n.x} cy={n.y} r={n.r + 3} class="ring" vector-effect="non-scaling-stroke" />
 					{#if n.poster}
@@ -469,10 +514,24 @@
 							clip-path="url(#clip-{n.id})"
 						/>
 					{/if}
+					{#if n.rating}
+						{@const fs = BADGE[n.ring]}
+						<rect
+							class="badge-bg"
+							x={n.x - fs * 1.6}
+							y={n.y + n.r - fs * 0.8}
+							width={fs * 3.2}
+							height={fs * 1.6}
+							rx={fs * 0.8}
+						/>
+						<text class="stars" x={n.x} y={n.y + n.r + fs * 0.35} font-size={fs} text-anchor="middle"
+							>★ {n.rating.toFixed(1)}</text
+						>
+					{/if}
 					{#if (visibleLabels.has(n.id) || focused === n.id) && hovered !== n.id}
 						<text
 							x={n.x}
-							y={n.y + n.r + (4 + FONT[n.ring]) / view.k}
+							y={n.y + n.r + BADGE[n.ring] * 0.8 + (3 + FONT[n.ring]) / view.k}
 							font-size={FONT[n.ring] / view.k}
 							stroke-width={3 / view.k}
 							text-anchor="middle">{label(n.title)}</text
@@ -486,7 +545,7 @@
 				<text
 					class="hover-label"
 					x={hoveredNode.x}
-					y={hoveredNode.y + hoveredNode.r + 19 / view.k}
+					y={hoveredNode.y + hoveredNode.r + BADGE[hoveredNode.ring] * 0.8 + 17 / view.k}
 					font-size={14 / view.k}
 					stroke-width={4 / view.k}
 					text-anchor="middle"
@@ -509,6 +568,35 @@
 		</div>
 	</div>
 
+	{#if selectedNode}
+		<div class="card" bind:this={cardEl} role="dialog" aria-label="Infos zu {selectedNode.title}">
+			<button class="close" bind:this={closeEl} onclick={closeCard} aria-label="Schliessen">×</button>
+			{#if selectedNode.poster}
+				<img src={img(selectedNode.poster, 'w185')} alt="Poster: {selectedNode.title}" />
+			{/if}
+			<div class="card-text">
+				<h3>{selectedNode.title}</h3>
+				<p class="facts">
+					{#if selectedNode.year}<span>{selectedNode.year}</span>{/if}
+					{#if selectedNode.rating}<span class="card-stars">★ {selectedNode.rating.toFixed(1)}</span>{/if}
+				</p>
+				{#if selectedNode.genres.length}<p class="muted">{selectedNode.genres.join(', ')}</p>{/if}
+				{#if selectedNode.reason}<p class="reason">{selectedNode.reason}</p>{/if}
+				{#if selectedNode.overview}<p class="overview">{selectedNode.overview}</p>{/if}
+			</div>
+			<div class="card-actions">
+				{#if page.url.pathname !== `/film/${selectedNode.id}`}
+					<a class="btn btn-primary btn-sm" href="/film/{selectedNode.id}">Zum Film</a>
+				{/if}
+				{#if selectedNode.ring !== 0}
+					<button class="btn btn-ghost btn-sm" disabled={loading} onclick={() => loadMap(selectedNode.id)}>
+						Map hier zentrieren
+					</button>
+				{/if}
+			</div>
+		</div>
+	{/if}
+
 	{#if showWheelHint}
 		<div class="wheel-hint">
 			<span>Zum Zoomen <kbd>Strg</kbd> / <kbd>⌘</kbd> + Scrollen oder + / − verwenden</span>
@@ -517,8 +605,9 @@
 
 	<div class="hint">
 		{#if override}
-			<button class="btn btn-ghost small" onclick={() => ((override = null), resetView())}>↺ Zurück</button>
+			<button class="btn btn-ghost small" onclick={() => ((override = null), (selected = null), resetView())}>↺ Zurück</button>
 		{/if}
+		{#if hasDirectorLinks}<span class="legend">gleiche Regie</span>{/if}
 	</div>
 </div>
 
@@ -570,9 +659,19 @@
 		stroke: rgba(255, 255, 255, 0.06);
 	}
 
+	line.director {
+		stroke: var(--gold);
+		stroke-opacity: 0.45;
+	}
+
 	line.hot {
 		stroke: var(--accent);
+		stroke-opacity: 1;
 		stroke-width: 2;
+	}
+
+	line.director.hot {
+		stroke: var(--gold);
 	}
 
 	.node {
@@ -602,7 +701,8 @@
 	}
 
 	.node:hover .ring,
-	.node:focus-visible .ring {
+	.node:focus-visible .ring,
+	.node.selected .ring {
 		stroke: #5ac8fa;
 		stroke-width: 3;
 	}
@@ -622,6 +722,17 @@
 	.ring-2 text,
 	.ring-3 text {
 		fill: var(--text-dim);
+	}
+
+	.badge-bg {
+		fill: var(--bg-elev);
+		stroke: var(--glass-border);
+	}
+
+	.node text.stars {
+		fill: var(--gold);
+		font-weight: 600;
+		stroke: none;
 	}
 
 	.hover-label {
@@ -747,5 +858,137 @@
 	.small {
 		padding: 0.35rem 0.8rem;
 		font-size: 0.8rem;
+	}
+
+	.legend::before {
+		content: '';
+		display: inline-block;
+		width: 18px;
+		margin-right: 0.4rem;
+		vertical-align: middle;
+		border-top: 2px solid var(--gold);
+	}
+
+	.card {
+		position: absolute;
+		top: 0.9rem;
+		right: calc(0.9rem + 38px + 0.75rem);
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		width: 270px;
+		max-height: calc(100% - 1.8rem);
+		padding: 1rem;
+		overflow-y: auto;
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+		border: 1px solid var(--glass-border);
+		backdrop-filter: var(--blur);
+		-webkit-backdrop-filter: var(--blur);
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+		animation: slide-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes slide-in {
+		from {
+			opacity: 0;
+			transform: translate(var(--slide-x, 40px), var(--slide-y, 0));
+		}
+	}
+
+	.card img {
+		width: 110px;
+		border-radius: var(--radius-sm);
+	}
+
+	.card h3 {
+		font-size: 1.1rem;
+	}
+
+	.card p {
+		margin: 0.35rem 0 0;
+		font-size: 0.85rem;
+	}
+
+	.facts {
+		display: flex;
+		gap: 0.6rem;
+	}
+
+	.card-stars {
+		color: var(--gold);
+		font-weight: 600;
+	}
+
+	.card .reason {
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	.card .overview {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
+		overflow: hidden;
+		line-height: 1.45;
+		color: var(--text-dim);
+	}
+
+	.card-actions {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.close {
+		position: absolute;
+		top: 0.6rem;
+		right: 0.6rem;
+		width: 32px;
+		height: 32px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--glass-strong);
+		color: var(--text);
+		font: inherit;
+		font-size: 1.2rem;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	/* ===== Mobile ===== */
+	@media (max-width: 720px) {
+		.card {
+			--slide-x: 0;
+			--slide-y: 40px;
+			top: auto;
+			left: 0.6rem;
+			right: 0.6rem;
+			bottom: 0.6rem;
+			display: grid;
+			grid-template-columns: 72px minmax(0, 1fr);
+			width: auto;
+			max-height: 70%;
+			padding: 0.85rem;
+		}
+		.card img {
+			width: 72px;
+		}
+		.card h3 {
+			padding-right: 2rem;
+		}
+		.card .overview {
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+		}
+		.card-actions {
+			grid-column: 1 / -1;
+			flex-direction: row;
+		}
+		.card-actions > * {
+			flex: 1;
+		}
 	}
 </style>
