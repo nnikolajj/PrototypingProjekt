@@ -1,6 +1,6 @@
 # Testprotokoll Bragirium
 
-Anonymisierte Notizen aus dem Usability-Test. Zusammenfassung und Folgerungen stehen im [README, Kap. 3.5](../../README.md#35-validate).
+Anonymisierte Notizen aus dem Usability-Test vom 16.12.2026 mit zwei Studenten (T1 am Mac, T2 am iPhone). Die Resultate gelten für beide zusammen. Zusammenfassung und Folgerungen stehen im [README, Kap. 3.5](../../README.md#35-validate).
 
 | Aufgabe | Erfolgskriterium | Gelöst | Notiz (Originalwortlaut) |
 |---|---|---|---|

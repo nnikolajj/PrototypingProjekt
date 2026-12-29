@@ -180,8 +180,8 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ### 3.5 Validate
 - **Getestete Version:** Separat deployt; Link und Commit/Tag siehe «Getestete Version» in der [Projektübersicht](#projektübersicht--zugänge).
 - **Ziele der Prüfung:** Finden Testpersonen schnell einen passenden Film? Verstehen sie die Film-Map ohne Erklärung? Finden sie heraus, wo ein Film legal läuft? Sind Merkliste, Bewertung und Top 10 ohne Hilfe bedienbar?
-- **Vorgehen:** Moderiert, vor Ort, mit Aufgabenblatt und lautem Denken. _[OFFEN: stammt aus der Planung, Durchführung bestätigen; Datum und Gerät ergänzen]_
-- **Stichprobe:** _[OFFEN: Anzahl und Profil der Testpersonen]_
+- **Vorgehen:** Moderiert, vor Ort, mit Aufgabenblatt und lautem Denken, am 16.12.2026.
+- **Stichprobe:** Zwei Studenten aus der Zielgruppe, einer am Mac, einer am iPhone. Beide kannten Bragirium noch nicht. Bei zwei Personen sind die Resultate Hinweise, keine Statistik.
 - **Aufgaben/Szenarien:**
   1. **A1:** Such dir einen Film aus, den du heute schauen würdest, und öffne seine Infoseite.
   2. **A2:** Finde zwei Filme, die ähnlich wie «Inception» sind und die du noch nicht kennst.
@@ -190,7 +190,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   5. **A5:** Merk dir zwei Filme aus der Top 100, ohne ihre Infoseite zu öffnen.
   6. **A6:** Halte fest, dass du «Interstellar» gesehen hast, und gib ihm 4 Sterne.
   7. **A7:** Stell im Profil eine Top 3 zusammen und setz deinen Lieblingsfilm auf Platz 1.
-- **Kennzahlen & Beobachtungen:** 4 von 7 Aufgaben gelöst, 1 teilweise, 2 nicht. Zeiten wurden nicht notiert.
+- **Kennzahlen & Beobachtungen:** 4 von 7 Aufgaben gelöst, 1 teilweise, 2 nicht. Die Notizen gelten für beide Testpersonen zusammen, Zeiten wurden nicht notiert.
 
   | Aufgabe | Gelöst | Beobachtung |
   |---|---|---|
