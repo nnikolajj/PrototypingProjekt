@@ -337,7 +337,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ### 6.1 KI-Tools
 - **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews.
 - **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation. Proto-Persona, User Journey Map und der Text zu Varianten und Begründung (Kap. 3.1–3.3) sind ebenfalls KI-Entwürfe, gestützt auf Ausgangslage, Skizzen und Mockup.
-- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum Scrapen der Filmlinks; Skizzen von Hand; Durchführung der Evaluation. _[OFFEN: Wer hat das Mockup erstellt?]_
+- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum Scrapen der Filmlinks; Skizzen von Hand; Mockup in Figma; Durchführung der Evaluation.
 
 ### 6.2 Vorgehen mit KI
 - **Arbeitsablauf & Aufgabenverteilung:** Ich gebe dem Agenten eine Aufgabe, meist ein Issue. Er liest den Code, legt einen Plan vor und setzt ihn erst nach meiner Zustimmung um. Danach prüft er, committet und öffnet einen Pull Request. Mergen darf nur ich. Eingegriffen habe ich z. B. bei einem falschen Branch und bei Design-Details wie den Abständen in der Map.
