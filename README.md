@@ -57,10 +57,10 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ### 3.1 Understand & Define
 - **Zielgruppenverständnis:** Die Proto-Persona beruht auf Annahmen aus der [Ausgangslage](#1-ausgangslage), nicht auf Interviews.
 
-  | Proto-Persona | Lena, 23, Studentin (fiktiv) |
+  | Proto-Persona | Frank, 23, Student (fiktiv) |
   |---|---|
-  | Situation | Schaut mehrmals pro Woche abends einen Film, allein, mit Freunden oder der Familie. Wechselt ihre Streaming-Abos. |
-  | Bedürfnis | Ohne langes Suchen einen Film finden, der zu ihr passt. |
+  | Situation | Schaut mehrmals pro Woche abends einen Film, allein, mit Freunden oder der Familie.  |
+  | Bedürfnis | Ohne langes Suchen einen Film finden, der zu im passt. |
   | Probleme | Zu grosse Auswahl, Angst, einen besseren Film zu verpassen, und der gewünschte Film fehlt oft im eigenen Abo. |
   | Erwartung an die App | Wenige gute Vorschläge, Ähnliches zu Lieblingsfilmen, alle Infos auf einer Seite. |
 - **Wesentliche Erkenntnisse:**
@@ -76,7 +76,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
   | Seite | Variante | Unterschied |
   |---|---|---|
-  | Film-Infoseite | F1 (oben links) | Nur ein grosser Player mit Pfeil zum Weiterblättern, keine Infos |
+  | Film-Infoseite | F1 (oben links) | Nur ein grosser Player mit Pfeil zum Infos aufklappen |
   | | F2 (oben rechts) | Poster, Infos und Trailer, der Player direkt darunter auf derselben Seite |
   | | F3 (zweite Reihe links) | Poster, Infos und Trailer, der Knopf «Anschauen» führt auf eine eigene Seite |
   | Startseite | S1 (dritte Reihe links) | Suche in der Mitte, Kacheln (Genre, Top 100, Neuste) links, Auswahl und Map untereinander |
@@ -96,7 +96,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   3. Wenn er einen Film anschauen möchte, muss er sich anmelden.
   4. Wenn er die richtige Rolle hat, kann er den Film anschauen.
 
-  **User Journey Map** (Lena sucht einen Film für den Abend, Gedanken als Annahmen):
+  **User Journey Map** (Frank sucht einen Film für den Abend, Gedanken als Annahmen):
 
   | Phase | Handlung | Gedanke | Mögliche Hürde | Lösung in der App |
   |---|---|---|---|---|
