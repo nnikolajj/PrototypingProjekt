@@ -249,10 +249,10 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.6 Streamen von Filmen
-- **Beschreibung & Nutzen:** Man kann, falls man die richtige Rolle besitzt, jegliche Filme anschauen.
-- **Abgrenzung zum Mindestumfang:** Film Datenbank mit gescrapten Links.
-- **Umsetzung:** Von einer Seite wurden die Links zu streams von Filmen gescraped. Das hat ein File ergeben von >5'000 Filmen mit ihrem Link zu Voe (Auf dieser Seite können Videos hochgeladen werden). Diese wurden dann auf die Datenbank geladen. Man kann diese jedoch nur anschauen wenn man die richtige Rolle hat, um illegales streaming zu vermeiden. So kann nicht jeder auf diese zugreifen. Bei "Legalen" Streams, wie beim Film Metropolis, kann jeder Benutzer den Film streamen
-- **Nachweise:** Im Video wird es gezeigt
+- **Beschreibung & Nutzen:** Personen mit der Rolle «Friend» oder «Admin» schauen Filme direkt in der App. So liegen Entscheiden und Schauen am selben Ort.
+- **Abgrenzung zum Mindestumfang:** Eigene Filmliste mit über 5'000 Einträgen, Video-Player und ein Stream über den eigenen Server, geschützt durch das Rollenkonzept.
+- **Umsetzung:** Die Links zu den Filmen habe ich mit einem eigenen Script gesammelt (Scraping), das nicht im Repository liegt. Sie führen zum Video-Hoster VOE und sind in der Datenbank gespeichert. Der Server holt den Stream und gibt ihn an den Player weiter. Zugriff haben nur ich und Personen aus Familie und engem Freundeskreis, denen ich die Rolle «Friend» gebe. Gedacht ist das Streaming nur für den Privatgebrauch. Server und Datenbank prüfen die Rolle. Externe Player brauchen einen persönlichen Schlüssel. Läuft ein Film legal gratis, sehen alle angemeldeten User stattdessen den Link zu den Anbietern.
+- **Nachweise:** Kein Screenshot, da die Funktion für Dozierende gesperrt ist; sie ist im Video zu sehen. Code: [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js) (`load`), [`session.js`](src/lib/server/session.js) (`canWatch`), [`voe.ts`](src/lib/server/voe.ts) (`extractVoe`), [`api/hls/+server.js`](src/routes/api/hls/+server.js) (`GET`), [`keys.js`](src/lib/server/keys.js) (`isValidKey`), [`VoePlayer.svelte`](src/lib/components/VoePlayer.svelte), [`schema.sql`](supabase/schema.sql) (Tabelle `Filme`).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.7 Eigene Filmlisten: Gesehen, Merkliste, Bewertung und Top 10
