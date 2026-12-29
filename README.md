@@ -59,8 +59,8 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
   | Proto-Persona | Frank, 23, Student (fiktiv) |
   |---|---|
-  | Situation | Schaut mehrmals pro Woche abends einen Film, allein, mit Freunden oder der Familie.  |
-  | Bedürfnis | Ohne langes Suchen einen Film finden, der zu im passt. |
+  | Situation | Schaut mehrmals pro Woche abends einen Film, allein, mit Freunden oder der Familie. |
+  | Bedürfnis | Ohne langes Suchen einen Film finden, der zu ihm passt. |
   | Probleme | Zu grosse Auswahl, Angst, einen besseren Film zu verpassen, und der gewünschte Film fehlt oft im eigenen Abo. |
   | Erwartung an die App | Wenige gute Vorschläge, Ähnliches zu Lieblingsfilmen, alle Infos auf einer Seite. |
 - **Wesentliche Erkenntnisse:**
@@ -86,7 +86,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ### 3.3 Decide
 - **Gewählte Variante & Begründung:** S1 und F3, beide sind im Ablauf unten ausgearbeitet. Kriterien waren schnelles Entscheiden, sichtbare Film-Map und Übersicht.
   - **S1:** Auswahl und Map sind ohne Umweg sichtbar. In S2 fehlt die Map und die Genre-Liste gibt zu viel Auswahl. In S3 liegt die Map hinter einer Kachel.
-  - **F3:** Zuerst informieren, dann anschauen. F1 zeigt keine Infos, F2 überlädt die Seite. Eine eigene Seite lässt sich zudem einfach auf bestimmte Rollen beschränken.
+  - **F3:** Zuerst informieren, dann anschauen. F1 zeigt die Infos erst nach dem Aufklappen, F2 überlädt die Seite. Eine eigene Seite lässt sich zudem einfach auf bestimmte Rollen beschränken.
 - **End-to-End-Ablauf:**
 
   <img src="docs/sketches/ablauf.jpeg" width="380" alt="Skizze des Ablaufs von der Startseite bis zum Film">
