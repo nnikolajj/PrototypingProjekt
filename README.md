@@ -10,8 +10,8 @@
 | Verfasser/in | Nikolaj Greger, VZb |
 | GitHub-Repository | https://github.com/nnikolajj/PrototypingProjekt |
 | Aktuelle App | https://bragirium.com |
-| Getestete Version | _[OFFEN: Link; Commit/Tag der evaluierten Version]_ |
-| Testzugänge | _[OFFEN: Bereitstellungsweg für Testkonten je Rolle (User, Friend, Admin). Das Repository ist öffentlich, Passwörter stehen deshalb nicht hier.]_ |
+| Getestete Version | ec6758a |
+| Testzugänge | #todo |
 | Figma / Referenz-Mockup | [Bragirium – Prototyping Übung 10 (Figma)](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
 | Weitere Artefakte [Optional] | [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue) · [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr) |
 
@@ -38,15 +38,13 @@
   - Schnell zu einem passenden Film kommen (Vorschläge statt endloses Scrollen).
   - Verwandte Filme visuell entdecken («was ist ähnlich zu …?»).
   - Sofern man zur Freundesgruppe oder Familie von mir gehört, soll man alle Filme streamen können.
-  - Auf einen Blick sehen, wo ein Film in der Schweiz legal gestreamt, gemietet oder gekauft werden kann.
-  - Eine übersichtliche, ruhige Oberfläche, die auch abends auf dem Sofa angenehm zu bedienen ist.
-- **Primäre Zielgruppe:** Junge Erwachsene (z. B. Studierende), die regelmässig Filme schauen, wechselnde Streaming-Abos haben und Inspiration für den nächsten Filmabend suchen. Dazu Familien, in denen alle einen anderen Geschmack haben, und Freunde von mir.
+- **Primäre Zielgruppe:** Junge Erwachsene (z. B. Studierende), die regelmässig Filme schauen, wechselnde Streaming-Abos haben und Inspiration für den nächsten Filmabend suchen. Dazu Familien, in denen jedes Familienmitglied einen anderen Geschmack hat, und Freunde von mir.
 
 ## 2. Lösungsidee
 Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live aus der TMDB-API, Konten und eigene Listen liegen in Supabase.
 
 - **Kernfunktionalität:**
-  - **Entdecken:** «Heutige Auswahl» mit 5 Filmen pro Tag, interaktive **Film-Map**, Genres mit Filter, Top 100, Neuste, Gratis, Suche nach Filmen und Personen.
+  - **Entdecken:** «Heutige Auswahl» mit einer kleinen auswahl an Filmen pro Tag, interaktive **Film-Map**, Genres mit Filter, Top 100, Neuste, Gratis, Suche nach Filmen und Personen.
   - **Film-Infos:** Eckdaten, Trailer, Besetzung, Streaming-Anbieter in der Schweiz, Film-Map und ähnliche Filme.
   - **Konto:** Registrieren und Anmelden, Profil bearbeiten, Filme als gesehen markieren, merken und bewerten, eigene Top 10, Top 10 anderer User ansehen.
   - **Anschauen:** Nutzende mit der passenden Rolle können Filme direkt in der App anschauen.
@@ -61,12 +59,22 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Wesentliche Erkenntnisse:** _[OFFEN: Stichpunkte]_
 
 ### 3.2 Sketch
-- **Variantenüberblick:** _[OFFEN]_
-- **Skizzen:** _[OFFEN: mehrere Varianten unter `docs/sketches/` ablegen, Unterschiede kurz beschreiben]_
+- **Variantenüberblick:** Alle Varianten sind in der folgenden Skizze zu sehen
+- **Skizzen:** 
+    <img src="docs/sketches/filmseite.jpeg" width="380" alt="Startseite">
+  - Design der Seite. Die ersten drei sind Variationen von der Film infoseite. 
+  - Die unteren drei Variationen der Startseite
 
 ### 3.3 Decide
 - **Gewählte Variante & Begründung:** _[OFFEN: Entscheidkriterien]_
-- **End-to-End-Ablauf:** _[OFFEN: Beschreibung inkl. User Journey Map]_
+- **End-to-End-Ablauf:**  
+   <img src="docs/sketches/ablauf.jpeg" width="380" alt="Startseite"> 
+    
+  1. Zuerst kommt der User auf die Startseite
+  2. Dann kann er auf einen Film klicken und öffnet damit die Film infoseite
+  3. Wenn er einen Film anschauen möchte, muss er sich anmelden
+  4. Wenn er die richtigen rollen hat, kann er den Film anschauen
+      
 - **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). _[OFFEN: Screenshots mit kurzen Beschreibungen]_
 
 ### 3.4 Prototype
@@ -112,6 +120,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   - **Film-Map wie eine Landkarte:** ziehen und zoomen wie gewohnt. Ein Klick öffnet zuerst eine Karte, damit man die Map nicht verlassen muss, um mehr über einen Film zu erfahren.
   - **Eigene Listen direkt am Film:** «Gesehen», «Merkliste» und Sterne liegen unter dem Poster. Der Merk-Stern auf den Filmkarten erscheint am Desktop erst beim Überfahren, auf Touch-Geräten immer.
   - **Klares Feedback:** gesperrte Knöpfe, Fehlermeldungen direkt beim Feld, Bestätigung nach dem Speichern.
+  - Bragirium kommt vom Nordischen Gott Bragi der für Geschichten erzählung da ist.
 
 #### 3.4.2. Umsetzung (Technik)
 - **Technologie-Stack:** SvelteKit 3 mit Svelte 5 (Runes), JavaScript mit JSDoc-Typen. Bibliotheken: `@supabase/ssr`, `@supabase/supabase-js`, für das Anschauen `hls.js`. Dienste: TMDB (Filmdaten), Supabase (Datenbank, Auth, Storage), Cloudflare (Hosting, Turnstile), YouTube (Trailer).
@@ -291,18 +300,18 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ## 6. KI-Deklaration
 
 ### 6.1 KI-Tools
-- **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews. _[OFFEN: weitere Tools, z. B. ChatGPT, sonst entfernen]_
+- **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews.
 - **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation.
-- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene Anpassungen am Code; Testen; Review und Merge aller Pull Requests. _[OFFEN: Artefakte aus Kap. 3.1–3.3, Mockup und Durchführung der Evaluation]_
+- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum scrapen der Filmlinks _[OFFEN: Artefakte aus Kap. 3.1–3.3, Mockup und Durchführung der Evaluation]_
 
 ### 6.2 Vorgehen mit KI
 - **Arbeitsablauf & Aufgabenverteilung:** Ich gebe dem Agenten eine Aufgabe, meist ein Issue. Er liest den Code, legt einen Plan vor und setzt ihn erst nach meiner Zustimmung um. Danach prüft er, committet und öffnet einen Pull Request. Mergen darf nur ich. Eingegriffen habe ich z. B. bei einem falschen Branch und bei Design-Details wie den Abständen in der Map.
 - **Prompt-Vorgehen & Kontext:** Kurze Aufgaben in eigenen Worten, oft mit Screenshot und konkretem Feedback (Beispiel: «die Namen der Filme sind übereinander und die Gravitation ist zu stark»). Der übrige Kontext kommt aus Repository, Issues und `Agents.md`.
 - **Konfiguration & Werkzeuge:** [`CLAUDE.md`](CLAUDE.md) und [`Agents.md`](Agents.md), Anbindung an Supabase (MCP), Browser und GitHub CLI. Details siehe [4.2.1](#421-ki-agenten-workflow-mit-projektregeln-und-mcp-anbindung).
-- **Prüfung & Überarbeitung:** Lint, Typprüfung und Build vor jedem Commit, Ausprobieren im Browser, Review der Pull Requests, Sicherheits-Hinweise von Supabase. Beispiel für einen gefundenen Fehler: TMDB lieferte einzelne Filme doppelt, wodurch die Seite «Neuste» abstürzte ([PR #48](https://github.com/nnikolajj/PrototypingProjekt/pull/48)). Quellen und Lizenzen stehen im [Anhang](#7-anhang-optional). _[OFFEN: Urheberrecht beim Streaming (4.1.6) klären]_
+- **Prüfung & Überarbeitung:** Lint, Typprüfung und Build vor jedem Commit, Ausprobieren im Browser, Review der Pull Requests, Sicherheits-Hinweise von Supabase. Beispiel für einen gefundenen Fehler: TMDB lieferte einzelne Filme doppelt, wodurch die Seite «Neuste» abstürzte ([PR #48](https://github.com/nnikolajj/PrototypingProjekt/pull/48)). Quellen und Lizenzen stehen im [Anhang](#7-anhang-optional).
 
 ### 6.3 Reflexion
-_[OFFEN: eigene Reflexion zu Nutzen, Grenzen, Risiken und Qualitätssicherung]_
+Bei diesem Projekt habe ich vorgenommen primär KI zu benutzen und lernen richtig mit der zu arbeiten. Es ist krass dass man in kurzer Zeit jetzt so viel schaffen kann, was ich früher sicher ein halbes Jahr gebraucht hätte. Doch ich muss mich komplett auf die KI verlassen, denn auch wenn ich den Code reviewed habe, ist es schwer genau zu verstehen wie der funktioniert, wenn ich ihn nicht selber geschrieben habe. Würde die KI ausfallen bräuchte ich um einiges länger etwas zu fixen als wenn ich es selber schreiben würde. Auch wie effizient er ist oder ob es irgendwelche backdoors oder sonst Fehler hat die ausgenutzt werden können, kann ich nicht beurteilen. Das macht mir bisschen Angst, denn auf der einen Seite will man schnell sein, sonst ist es jemand anders, aber auf der anderen will ich auch vertrauen in meinen Code haben und komplettes verständnis was er macht.
 
 ## 7. Anhang [Optional]
 - **Quellen:**
