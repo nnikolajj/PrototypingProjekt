@@ -44,7 +44,7 @@
 Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live aus der TMDB-API, Konten und eigene Listen liegen in Supabase.
 
 - **Kernfunktionalität:**
-  - **Entdecken:** «Heutige Auswahl» mit einer kleinen auswahl an Filmen pro Tag, interaktive **Film-Map**, Genres mit Filter, Top 100, Neuste, Gratis, Suche nach Filmen und Personen.
+  - **Entdecken:** «Heutige Auswahl» mit einer kleinen Auswahl an Filmen pro Tag, interaktive **Film-Map**, Genres mit Filter, Top 100, Neuste, Gratis, Suche nach Filmen und Personen.
   - **Film-Infos:** Eckdaten, Trailer, Besetzung, Streaming-Anbieter in der Schweiz, Film-Map und ähnliche Filme.
   - **Konto:** Registrieren und Anmelden, Profil bearbeiten, Filme als gesehen markieren, merken und bewerten, eigene Top 10, Top 10 anderer User ansehen.
   - **Anschauen:** Nutzende mit der passenden Rolle können Filme direkt in der App anschauen.
@@ -55,27 +55,61 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 ## 3. Vorgehen & Artefakte
 
 ### 3.1 Understand & Define
-- **Zielgruppenverständnis:** _[OFFEN: Problemraumanalyse, Recherche, (Proto-)Personas]_
-- **Wesentliche Erkenntnisse:** _[OFFEN: Stichpunkte]_
+- **Zielgruppenverständnis:** Die Proto-Persona beruht auf Annahmen aus der [Ausgangslage](#1-ausgangslage), nicht auf Interviews.
+
+  | Proto-Persona | Lena, 23, Studentin (fiktiv) |
+  |---|---|
+  | Situation | Schaut mehrmals pro Woche abends einen Film, allein, mit Freunden oder der Familie. Wechselt ihre Streaming-Abos. |
+  | Bedürfnis | Ohne langes Suchen einen Film finden, der zu ihr passt. |
+  | Probleme | Zu grosse Auswahl, Angst, einen besseren Film zu verpassen, und der gewünschte Film fehlt oft im eigenen Abo. |
+  | Erwartung an die App | Wenige gute Vorschläge, Ähnliches zu Lieblingsfilmen, alle Infos auf einer Seite. |
+- **Wesentliche Erkenntnisse:**
+  - Das Problem ist das Entscheiden, nicht ein Mangel an Filmen. Daraus entstand die kleine «Heutige Auswahl».
+  - Oft ist ein bekannter Film der Ausgangspunkt («so etwas wie …»). Daraus entstand die Film-Map.
+  - Wer sich entscheidet, will Trailer, Eckdaten und den Weg zum Film am selben Ort. Daraus entstand die Film-Infoseite.
 
 ### 3.2 Sketch
-- **Variantenüberblick:** Alle Varianten sind in der folgenden Skizze zu sehen
-- **Skizzen:** 
-    <img src="docs/sketches/filmseite.jpeg" width="380" alt="Startseite">
-  - Design der Seite. Die ersten drei sind Variationen von der Film infoseite. 
-  - Die unteren drei Variationen der Startseite
+- **Variantenüberblick:** Skizziert wurden je drei Varianten der Film-Infoseite und der Startseite. Zwei Felder des Blatts blieben leer oder unfertig. «Heatmap» heisst in der App Film-Map.
+- **Skizzen:**
+
+  <img src="docs/sketches/filmseite.jpeg" width="380" alt="Skizzen zu Film-Infoseite und Startseite">
+
+  | Seite | Variante | Unterschied |
+  |---|---|---|
+  | Film-Infoseite | F1 (oben links) | Nur ein grosser Player mit Pfeil zum Weiterblättern, keine Infos |
+  | | F2 (oben rechts) | Poster, Infos und Trailer, der Player direkt darunter auf derselben Seite |
+  | | F3 (zweite Reihe links) | Poster, Infos und Trailer, der Knopf «Anschauen» führt auf eine eigene Seite |
+  | Startseite | S1 (dritte Reihe links) | Suche in der Mitte, Kacheln (Genre, Top 100, Neuste) links, Auswahl und Map untereinander |
+  | | S2 (unten links) | Suche in der Mitte, lange Genre-Liste links, keine Map |
+  | | S3 (unten rechts) | Suche klein oben rechts, Kacheln (auch für die Map) über der Auswahl |
 
 ### 3.3 Decide
-- **Gewählte Variante & Begründung:** _[OFFEN: Entscheidkriterien]_
-- **End-to-End-Ablauf:**  
-   <img src="docs/sketches/ablauf.jpeg" width="380" alt="Startseite"> 
-    
-  1. Zuerst kommt der User auf die Startseite
-  2. Dann kann er auf einen Film klicken und öffnet damit die Film infoseite
-  3. Wenn er einen Film anschauen möchte, muss er sich anmelden
-  4. Wenn er die richtigen rollen hat, kann er den Film anschauen
-      
-- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge). _[OFFEN: Screenshots mit kurzen Beschreibungen]_
+- **Gewählte Variante & Begründung:** S1 und F3, beide sind im Ablauf unten ausgearbeitet. Kriterien waren schnelles Entscheiden, sichtbare Film-Map und Übersicht.
+  - **S1:** Auswahl und Map sind ohne Umweg sichtbar. In S2 fehlt die Map und die Genre-Liste gibt zu viel Auswahl. In S3 liegt die Map hinter einer Kachel.
+  - **F3:** Zuerst informieren, dann anschauen. F1 zeigt keine Infos, F2 überlädt die Seite. Eine eigene Seite lässt sich zudem einfach auf bestimmte Rollen beschränken.
+- **End-to-End-Ablauf:**
+
+  <img src="docs/sketches/ablauf.jpeg" width="380" alt="Skizze des Ablaufs von der Startseite bis zum Film">
+
+  1. Zuerst kommt der User auf die Startseite.
+  2. Dann kann er auf einen Film klicken und öffnet damit die Film-Infoseite.
+  3. Wenn er einen Film anschauen möchte, muss er sich anmelden.
+  4. Wenn er die richtige Rolle hat, kann er den Film anschauen.
+
+  **User Journey Map** (Lena sucht einen Film für den Abend, Gedanken als Annahmen):
+
+  | Phase | Handlung | Gedanke | Mögliche Hürde | Lösung in der App |
+  |---|---|---|---|---|
+  | Ankommen | Öffnet die Startseite | «Was schaue ich heute?» | Zu viel Auswahl | Kleine «Heutige Auswahl» |
+  | Entdecken | Schaut Auswahl und Map an | «Gibt es etwas Ähnliches wie mein Lieblingsfilm?» | Map nicht verständlich | Film in der Mitte, ähnliche rundherum |
+  | Entscheiden | Öffnet die Film-Infoseite | «Passt der Film zu mir?» | Infos sind verstreut | Eckdaten, Trailer und Bewertung auf einer Seite |
+  | Anmelden | Erstellt ein Konto | «Muss das sein?» | Aufwand | Nur Username und Passwort |
+  | Schauen | Startet den Film | «Endlich.» | Rolle fehlt | Anbieter in der Schweiz auf der Infoseite |
+- **Mockup:** Link siehe «Figma / Referenz-Mockup» in der [Projektübersicht](#projektübersicht--zugänge).
+
+  <img src="docs/mockup/mockup.jpg" width="760" alt="Vier Screens des Mockups">
+
+  Oben die Startseite (S1) und die Film-Infoseite für Gäste (F3), unten die Anmeldung und die Seite «Anschauen». Die Map fehlt im Mockup. Gegenüber der Skizze fiel das Feld E-Mail weg und die Kacheln stehen rechts.
 
 ### 3.4 Prototype
 
@@ -120,7 +154,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   - **Film-Map wie eine Landkarte:** ziehen und zoomen wie gewohnt. Ein Klick öffnet zuerst eine Karte, damit man die Map nicht verlassen muss, um mehr über einen Film zu erfahren.
   - **Eigene Listen direkt am Film:** «Gesehen», «Merkliste» und Sterne liegen unter dem Poster. Der Merk-Stern auf den Filmkarten erscheint am Desktop erst beim Überfahren, auf Touch-Geräten immer.
   - **Klares Feedback:** gesperrte Knöpfe, Fehlermeldungen direkt beim Feld, Bestätigung nach dem Speichern.
-  - Bragirium kommt vom Nordischen Gott Bragi der für Geschichten erzählung da ist.
+  - **Name:** Bragirium kommt von Bragi, dem nordischen Gott der Dichtkunst.
 
 #### 3.4.2. Umsetzung (Technik)
 - **Technologie-Stack:** SvelteKit 3 mit Svelte 5 (Runes), JavaScript mit JSDoc-Typen. Bibliotheken: `@supabase/ssr`, `@supabase/supabase-js`, für das Anschauen `hls.js`. Dienste: TMDB (Filmdaten), Supabase (Datenbank, Auth, Storage), Cloudflare (Hosting, Turnstile), YouTube (Trailer).
@@ -156,7 +190,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   5. **A5:** Merk dir zwei Filme aus der Top 100, ohne ihre Infoseite zu öffnen.
   6. **A6:** Halte fest, dass du «Interstellar» gesehen hast, und gib ihm 4 Sterne.
   7. **A7:** Stell im Profil eine Top 3 zusammen und setz deinen Lieblingsfilm auf Platz 1.
-- **Kennzahlen & Beobachtungen:** 4 von 7 Aufgaben gelöst, 1 teilweise, 2 nicht. _[OFFEN: Zeiten, falls gemessen]_
+- **Kennzahlen & Beobachtungen:** 4 von 7 Aufgaben gelöst, 1 teilweise, 2 nicht. Zeiten wurden nicht notiert.
 
   | Aufgabe | Gelöst | Beobachtung |
   |---|---|---|
@@ -164,7 +198,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | A2 | Teilweise | Die Map ist schlecht zu sehen. |
   | A3 | Nein | Der Filter für Gratis-Filme und weitere Filter werden bei den Genres erwartet. |
   | A7 | Nein | Der Knopf zum Hinzufügen ist schlecht zu sehen, die Knöpfe zum Verschieben liegen auf unterschiedlicher Höhe. |
-- **Nachweise:** _[OFFEN: Testprotokoll unter `docs/evaluation/` ablegen und verlinken]_
+- **Nachweise:** [Testprotokoll](docs/evaluation/testprotokoll.md) mit Erfolgskriterien und Notizen pro Aufgabe.
 - **Zusammenfassung der Resultate:** Filme auswählen, registrieren, merken und bewerten klappte ohne Probleme. Schwierig waren die Film-Map, die Suche nach einem Gratis-Film eines Genres und die Top 10. Bei A3 und A7 war die Funktion vorhanden, wurde aber nicht gefunden oder nicht erkannt.
 - **Abgeleitete Verbesserungen:**
 
@@ -219,6 +253,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Abgrenzung zum Mindestumfang:** Film Datenbank mit gescrapten Links.
 - **Umsetzung:** Von einer Seite wurden die Links zu streams von Filmen gescraped. Das hat ein File ergeben von >5'000 Filmen mit ihrem Link zu Voe (Auf dieser Seite können Videos hochgeladen werden). Diese wurden dann auf die Datenbank geladen. Man kann diese jedoch nur anschauen wenn man die richtige Rolle hat, um illegales streaming zu vermeiden. So kann nicht jeder auf diese zugreifen. Bei "Legalen" Streams, wie beim Film Metropolis, kann jeder Benutzer den Film streamen
 - **Nachweise:** Im Video wird es gezeigt
+- **Bezug zur Evaluation:** Nein.
 
 #### 4.1.7 Eigene Filmlisten: Gesehen, Merkliste, Bewertung und Top 10
 - **Beschreibung & Nutzen:** Filme als gesehen markieren, merken und mit 1–5 Sternen bewerten. Im Profil stehen beide Listen und eine selbst sortierte Top 10. So wird die App zum persönlichen Filmtagebuch.
@@ -282,7 +317,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Beschreibung & Nutzen:** Jede Funktion ist ein Issue mit eigenem Branch und Pull Request. So lässt sich jede Änderung einer Anforderung zuordnen.
 - **Abgrenzung zum Mindestumfang:** Strukturierter Ablauf mit Review statt direkter Commits auf `master`.
 - **Umsetzung:** Branches heissen `<issue-nummer>-<beschreibung>`, Commits `typ(bereich): Beschreibung (#issue)`. Der Pull Request schliesst das Issue automatisch. Grössere Themen haben Unter-Issues, z. B. [#33](https://github.com/nnikolajj/PrototypingProjekt/issues/33).
-- **Nachweise:** _[OFFEN: Screenshot der Issue- und PR-Liste]_. Links: [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue), [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr).
+- **Nachweise:** Screenshot [Issue-Liste](docs/screenshots/20-issues.jpg) (geschlossene Issues, rechts der verknüpfte Pull Request, falls vorhanden). Links: [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue), [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.2.3 Automatische Code-Prüfung mit ESLint und GitHub Action
@@ -301,8 +336,8 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
 ### 6.1 KI-Tools
 - **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews.
-- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation.
-- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum scrapen der Filmlinks _[OFFEN: Artefakte aus Kap. 3.1–3.3, Mockup und Durchführung der Evaluation]_
+- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation. Proto-Persona, User Journey Map und der Text zu Varianten und Begründung (Kap. 3.1–3.3) sind ebenfalls KI-Entwürfe, gestützt auf Ausgangslage, Skizzen und Mockup.
+- **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum Scrapen der Filmlinks; Skizzen von Hand; Durchführung der Evaluation. _[OFFEN: Wer hat das Mockup erstellt?]_
 
 ### 6.2 Vorgehen mit KI
 - **Arbeitsablauf & Aufgabenverteilung:** Ich gebe dem Agenten eine Aufgabe, meist ein Issue. Er liest den Code, legt einen Plan vor und setzt ihn erst nach meiner Zustimmung um. Danach prüft er, committet und öffnet einen Pull Request. Mergen darf nur ich. Eingegriffen habe ich z. B. bei einem falschen Branch und bei Design-Details wie den Abständen in der Map.
@@ -319,5 +354,5 @@ Bei diesem Projekt habe ich vorgenommen primär KI zu benutzen und lernen richti
   - **Streaming-Anbieter:** [JustWatch](https://www.justwatch.com) über TMDB, mit Quellenhinweis auf der Film-Infoseite und der Seite «Gratis».
   - **Trailer:** Einbettung über `youtube-nocookie.com`, es wird nichts kopiert.
   - **Bibliotheken:** Svelte, SvelteKit, `@supabase/ssr`, `@supabase/supabase-js` (alle MIT), `hls.js` (Apache 2.0).
-- **Testskript & Materialien:** _[OFFEN: Link auf `docs/evaluation/`]_
-- **Rohdaten/Auswertung:** Resultate in [Kap. 3.5](#35-validate). _[OFFEN: Link auf das Protokoll]_
+- **Testskript & Materialien:** Aufgaben in [Kap. 3.5](#35-validate), Erfolgskriterien im [Testprotokoll](docs/evaluation/testprotokoll.md).
+- **Rohdaten/Auswertung:** [Testprotokoll](docs/evaluation/testprotokoll.md), Auswertung in [Kap. 3.5](#35-validate).
