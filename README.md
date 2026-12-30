@@ -330,8 +330,8 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 #### 4.2.4 Datenmodell als ER-Diagramm
 - **Beschreibung & Nutzen:** Das Diagramm zeigt alle Tabellen und ihre Beziehungen auf einen Blick. So sieht man schnell, welche Daten zu einer Person gehören.
 - **Abgrenzung zum Mindestumfang:** Zusätzliches Analyseartefakt aus der Datenmodellierung.
-- **Umsetzung:** Nachträglich mit KI aus dem fertigen Schema erstellt und mit der laufenden Datenbank abgeglichen. Wird ein Konto gelöscht, verschwinden auch Profil, Filmlisten und Meldungen. `Filme`, `stream_keys` und `stream_sources` haben keine Beziehung zu Personen. `movie_id` und `tmdb_id` sind Nummern von TMDB, keine Fremdschlüssel.
-- **Nachweise:** Kein Screenshot nötig, das Diagramm steht direkt hier. Code: [`schema.sql`](supabase/schema.sql).
+- **Umsetzung:**  Wird ein Konto gelöscht, verschwinden auch Profil, Filmlisten und Meldungen. `Filme`, `stream_keys` und `stream_sources` haben keine Beziehung zu Personen. `movie_id` und `tmdb_id` sind Nummern von TMDB, keine Fremdschlüssel.
+- **Nachweise:**  [`schema.sql`](supabase/schema.sql).
 
   ```mermaid
   erDiagram
@@ -395,7 +395,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 #### 4.2.5 Rollen-Matrix
 - **Beschreibung & Nutzen:** Die Matrix zeigt, was jede Rolle darf und wo das geprüft wird. So lässt sich kontrollieren, ob Oberfläche, Server und Datenbank zusammenpassen.
 - **Abgrenzung zum Mindestumfang:** Zusätzliches Analyseartefakt aus dem Requirements Engineering, ergänzt die Umsetzung in [4.1.4](#414-rollen-user-friend-admin-mit-admin-seite).
-- **Umsetzung:** Nachträglich mit KI aus Code und Datenbankregeln erstellt.
+- **Umsetzung:** Aus Code und Datenbankregeln erstellt.
 
   | Funktion | Gast | User | Friend | Admin | Geprüft in |
   |---|:-:|:-:|:-:|:-:|---|
@@ -407,7 +407,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | Rollen vergeben (nicht die eigene) | – | – | – | ✓ | Server und Datenbank |
   | Filmliste pflegen | – | – | – | ✓ | Server und Datenbank |
   | Meldungen lesen und löschen | – | – | – | ✓ | Server und Datenbank |
-- **Nachweise:** Kein Screenshot nötig, die Matrix steht direkt hier. Code: [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`schema.sql`](supabase/schema.sql) (Policies, `set_user_role`).
+- **Nachweise:**  Code: [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`schema.sql`](supabase/schema.sql) (Policies, `set_user_role`).
 - **Bezug zur Evaluation:** Nein.
 
 ## 5. Projektorganisation [Optional]
@@ -419,7 +419,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
 ### 6.1 KI-Tools
 - **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews.
-- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation. Proto-Persona, User Journey Map und der Text zu Varianten und Begründung (Kap. 3.1–3.3) sind ebenfalls KI-Entwürfe, gestützt auf Ausgangslage, Skizzen und Mockup. ER-Diagramm und Rollen-Matrix (Kap. 4.2.4 und 4.2.5) hat Claude Code aus Code und Datenbankschema erstellt.
+- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben und den Entwurf dieser Dokumentation. Text der Dokumentation wurde zum Grossteil auch durch KI geschrieben oder überarbeit und verbessert.
 - **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum Scrapen der Filmlinks; Skizzen von Hand; Mockup in Figma; Durchführung der Evaluation.
 
 ### 6.2 Vorgehen mit KI
