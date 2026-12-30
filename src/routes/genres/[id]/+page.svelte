@@ -25,6 +25,7 @@
 	genres={data.subgenres}
 	genreKey="subgenre"
 	genreLabel="Subgenre"
+	gratisFilter
 	total={data.total}
 />
 
@@ -34,4 +35,8 @@
 	{/key}
 {:else}
 	<p class="empty-state muted">Keine Filme mit diesen Filtern gefunden.</p>
+{/if}
+
+{#if data.filter.gratis}
+	<p class="credit credit-end muted">Verfügbarkeit von JustWatch via TMDB (Region Schweiz, gratis oder mit Werbung).</p>
 {/if}

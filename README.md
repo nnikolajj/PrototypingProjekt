@@ -136,7 +136,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | <img src="docs/screenshots/01-startseite.jpg" width="380" alt="Startseite"> | **Startseite:** Suche, «Heutige Auswahl» mit Genre je Film, Kacheln zum Stöbern und die Film-Map mit eigener Suche. |
   | <img src="docs/screenshots/03-film-infos.jpg" width="380" alt="Film-Infos"> | **Film-Infos:** Eckdaten, Trailer, «Anschauen» und die Streaming-Anbieter in der Schweiz. Darunter folgen Besetzung, Film-Map und ähnliche Filme. |
   | <img src="docs/screenshots/19-film-map.jpg" width="380" alt="Film-Map mit Karte"> | **Film-Map:** Je näher ein Film an der Mitte, desto ähnlicher. Ein Klick öffnet eine Karte mit Infos und dem Grund der Verbindung. Goldene Linien bedeuten gleiche Regie. |
-  | <img src="docs/screenshots/18-genre-filter.png" width="380" alt="Genre mit Filter"> | **Genre:** Filter für Subgenre, Sterne und Reviews sowie Sortierung. Weitere Filme laden beim Scrollen nach. «Gratis» ist gleich aufgebaut. |
+  | <img src="docs/screenshots/18-genre-filter.jpg" width="380" alt="Genre mit Filter"> | **Genre:** Filter für Subgenre, Sterne, Reviews und Gratis-Filme sowie Sortierung. Weitere Filme laden beim Scrollen nach. «Gratis» ist gleich aufgebaut. |
   | <img src="docs/screenshots/06-top-100.png" width="380" alt="Top 100"> | **Top 100:** Poster-Raster mit Rang. «Neuste» sieht gleich aus, ohne Rang. |
   | <img src="docs/screenshots/07-suche.png" width="380" alt="Suche"> | **Suche:** Personen und Filme zur Eingabe (hier «nolan»). |
   | <img src="docs/screenshots/14-person.png" width="380" alt="Person"> | **Person:** Biografie und Filme, umschaltbar nach Schauspiel, Regie und Drehbuch. |
@@ -205,7 +205,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | 1 | Top 10: Knopf grösser, gleiche Höhe, echtes Drag & Drop ([#44](https://github.com/nnikolajj/PrototypingProjekt/issues/44)) | umgesetzt, [4.1.7](#417-eigene-filmlisten-gesehen-merkliste-bewertung-und-top-10) |
   | 2 | Genres: gleiche Filter wie bei Gratis ([#54](https://github.com/nnikolajj/PrototypingProjekt/issues/54)) | umgesetzt, [4.1.11](#4111-genre-filter-und-nachladen-beim-scrollen) |
   | 3 | Film-Map: mehr Abstand, Bewertungen, Karte mit Infos ([#33](https://github.com/nnikolajj/PrototypingProjekt/issues/33)) | umgesetzt, [4.1.3](#413-interaktive-film-map-mit-map-suche) |
-  | 4 | Genres: zusätzlich nach «gratis» filtern | offen |
+  | 4 | Genres: zusätzlich nach «gratis» filtern | umgesetzt, [4.1.11](#4111-genre-filter-und-nachladen-beim-scrollen) |
 
 ## 4. Erweiterungen [Optional]
 
@@ -282,10 +282,10 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.11 Genre-Filter und Nachladen beim Scrollen
-- **Beschreibung & Nutzen:** Genre-Seiten lassen sich nach Subgenre, Sternen und Anzahl Reviews filtern und sortieren. Weitere Filme laden beim Scrollen nach, auch bei Gratis.
+- **Beschreibung & Nutzen:** Genre-Seiten lassen sich nach Subgenre, Sternen, Anzahl Reviews und Gratis-Filmen in der Schweiz filtern und sortieren. Weitere Filme laden beim Scrollen nach, auch bei Gratis.
 - **Abgrenzung zum Mindestumfang:** Kombinierbare Filter, die in der URL stehen und sich teilen lassen. Beim Zurückgehen bleiben Liste und Position erhalten.
 - **Umsetzung:** Genres und Gratis benutzen dieselben Bausteine. `readFilter` nimmt nur erlaubte Werte aus der URL an, `MovieFeed` lädt die nächsten 20 Filme. Nach rund 100 Filmen erscheint der Knopf «Mehr anzeigen», damit die Fusszeile erreichbar bleibt.
-- **Nachweise:** Screenshot [Genre mit Filter](docs/screenshots/18-genre-filter.png) (Western mit Subgenre Historie). Code: [`filter.js`](src/lib/server/filter.js) (`readFilter`), [`tmdb.js`](src/lib/server/tmdb.js) (`discover`), [`MovieFilters.svelte`](src/lib/components/MovieFilters.svelte), [`MovieFeed.svelte`](src/lib/components/MovieFeed.svelte) (`load`, `autoLoad`). Issue/PR: [#54](https://github.com/nnikolajj/PrototypingProjekt/issues/54), [PR #56](https://github.com/nnikolajj/PrototypingProjekt/pull/56).
+- **Nachweise:** Screenshot [Genre mit Filter](docs/screenshots/18-genre-filter.jpg) (Thriller, nur Gratis-Filme). Code: [`filter.js`](src/lib/server/filter.js) (`readFilter`), [`tmdb.js`](src/lib/server/tmdb.js) (`discover`), [`MovieFilters.svelte`](src/lib/components/MovieFilters.svelte), [`MovieFeed.svelte`](src/lib/components/MovieFeed.svelte) (`load`, `autoLoad`). Issue/PR: [#54](https://github.com/nnikolajj/PrototypingProjekt/issues/54), [PR #56](https://github.com/nnikolajj/PrototypingProjekt/pull/56).
 - **Bezug zur Evaluation:** Ja, der Filter geht auf Aufgabe A3 zurück ([Kap. 3.5](#35-validate), [#54](https://github.com/nnikolajj/PrototypingProjekt/issues/54)). Das Nachladen nicht.
 
 #### 4.1.12 Top 100 mit Mindestanzahl Bewertungen
@@ -406,6 +406,22 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | Filmliste pflegen | – | – | – | ✓ | Server und Datenbank |
   | Meldungen lesen und löschen | – | – | – | ✓ | Server und Datenbank |
 - **Nachweise:**  Code: [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`schema.sql`](supabase/schema.sql) (Policies, `set_user_role`).
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.2.6 Risikoanalyse
+- **Beschreibung & Nutzen:** Die Analyse zeigt, was die App ausfallen lassen oder rechtlich heikel machen könnte, und was dagegen getan wurde.
+- **Abgrenzung zum Mindestumfang:** Zusätzliche Methode aus dem Projektmanagement.
+- **Umsetzung:** Am Projektende erstellt. Eintritt (E) und Auswirkung (A) sind von 1 (tief) bis 3 (hoch) geschätzt, das Risiko ist E × A.
+
+  | Risiko | E | A | E × A | Massnahme | Restrisiko |
+  |---|:-:|:-:|:-:|---|---|
+  | Rechtslage beim Streaming ist nicht eindeutig | 2 | 3 | 6 | Zugriff nur für Familie und enge Freunde, Prüfung auf Server und Datenbank | Bleibt, rechtlich nicht geprüft |
+  | Externe Streams fallen aus oder ändern sich | 3 | 2 | 6 | Streaming ist vom Rest der App getrennt | Einzelne Filme laufen nicht |
+  | Tageslimit von Cloudflare wird durch Bots erreicht | 2 | 3 | 6 | `robots.txt` sperrt endlose Links, Turnstile bei der Anmeldung | Bots, die sich nicht daran halten |
+  | Von KI geschriebener Code enthält unbemerkte Fehler | 2 | 2 | 4 | Review jedes Pull Requests, Lint, Typprüfung und Build | Keine automatischen Tests |
+  | TMDB fällt aus oder ändert die API | 1 | 3 | 3 | Zwischenspeicher für Tagesprogramm und Map | Ohne TMDB zeigt die App keine neuen Daten |
+  | Fremde sehen oder ändern persönliche Daten | 1 | 3 | 3 | Keine E-Mail nötig, Row Level Security, nur die Top 10 ist für andere sichtbar | Name und Username sind öffentlich |
+- **Nachweise:** Tabelle oben. Belege: [`schema.sql`](supabase/schema.sql) (Zugriffsregeln), [`robots.txt`](static/robots.txt), [`lint.yml`](.github/workflows/lint.yml), [PR #52](https://github.com/nnikolajj/PrototypingProjekt/pull/52).
 - **Bezug zur Evaluation:** Nein.
 
 ## 5. Projektorganisation [Optional]
