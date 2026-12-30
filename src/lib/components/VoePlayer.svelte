@@ -2,19 +2,22 @@
   import Hls from 'hls.js';
 
   let { src } = $props();
+  /** @type {HTMLVideoElement} */
   let video;
 
   $effect(() => {
     if (!src) return;
     const proxied = `/api/hls?u=${encodeURIComponent(src)}`;
+    /** @type {Hls | undefined} */
     let hls;
     if (Hls.isSupported()) {
-      hls = new Hls();
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        hls.currentLevel = hls.levels.length - 1;
+      const player = new Hls();
+      hls = player;
+      player.on(Hls.Events.MANIFEST_PARSED, () => {
+        player.currentLevel = player.levels.length - 1;
       });
-      hls.loadSource(proxied);
-      hls.attachMedia(video);
+      player.loadSource(proxied);
+      player.attachMedia(video);
     } else {
       video.src = proxied;
     }
