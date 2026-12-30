@@ -1,7 +1,5 @@
 # Projektdokumentation - Bragirium
 
-<!-- [OFFEN] = fehlt noch und muss vom Verfasser ergänzt werden. -->
-
 ## Projektübersicht & Zugänge
 
 | Angabe | Inhalt |
@@ -143,9 +141,9 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
   | <img src="docs/screenshots/07-suche.png" width="380" alt="Suche"> | **Suche:** Personen und Filme zur Eingabe (hier «nolan»). |
   | <img src="docs/screenshots/14-person.png" width="380" alt="Person"> | **Person:** Biografie und Filme, umschaltbar nach Schauspiel, Regie und Drehbuch. |
   | <img src="docs/screenshots/04-login.png" width="380" alt="Login"> | **Anmelden / Registrieren:** Username und Passwort mit Bot-Schutz. |
-  | _[OFFEN: Screenshot Profil]_ | **Profil:** Name und Profilbild ändern, Top 10, Merkliste und Gesehen-Liste. |
+  | <img src="docs/screenshots/21-profil.jpg" width="380" alt="Profil"> | **Profil:** Name und Profilbild ändern, Top 10, Merkliste und Gesehen-Liste. |
   | <img src="docs/screenshots/17-user-top10.png" width="380" alt="Profil eines anderen Users"> | **Profil eines anderen Users:** Top 10 mit Rang, nur zum Ansehen (Beispieldaten). |
-  | _[OFFEN: Screenshot Admin]_ | **Admin:** Rolle über den Username vergeben, Liste aller Nutzenden. |
+  | <img src="docs/screenshots/24-admin-rollen.jpg" width="380" alt="Admin-Seite"> | **Admin:** Rolle über den Username vergeben, Liste aller Nutzenden. |
   | <img src="docs/screenshots/10-mobile-startseite.png" width="180" alt="Startseite mobil"> <img src="docs/screenshots/12-mobile-film-infos.png" width="180" alt="Film-Infos mobil"> | **Handy:** Die «Heutige Auswahl» wird zum Carousel, die Kacheln liegen in einer Schublade. Auf der Film-Infoseite steht alles untereinander, das Poster zuerst. |
 
 - **Designentscheidungen:**
@@ -224,7 +222,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Beschreibung & Nutzen:** Anzeigename und Profilbild lassen sich ändern. So erkennen sich Freunde in der App.
 - **Abgrenzung zum Mindestumfang:** Datei-Upload in einen Cloud-Speicher mit Prüfung von Typ und Grösse und Zugriffsregeln pro Person.
 - **Umsetzung:** Die Action `update` speichert den Namen und lädt das Bild (PNG, JPEG, WebP, GIF, max. 2 MB) in den eigenen Ordner in Supabase Storage. Fremde Ordner sperrt eine Storage-Policy.
-- **Nachweise:** _[OFFEN: Screenshot Profil]_. Code: [`profil/+page.server.js`](src/routes/profil/+page.server.js) (`update`), [`session.js`](src/lib/server/session.js) (`avatarError`, `uploadAvatar`), [`AvatarPicker.svelte`](src/lib/components/AvatarPicker.svelte).
+- **Nachweise:** Screenshot [Profil bearbeiten](docs/screenshots/22-profil-bearbeiten.jpg) (neues Bild und neuer Name vor dem Speichern). Code: [`profil/+page.server.js`](src/routes/profil/+page.server.js) (`update`), [`session.js`](src/lib/server/session.js) (`avatarError`, `uploadAvatar`), [`AvatarPicker.svelte`](src/lib/components/AvatarPicker.svelte).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.3 Interaktive Film-Map mit Map-Suche
@@ -238,7 +236,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Beschreibung & Nutzen:** Neue Konten haben die Rolle «User» und können stöbern. Nur «Friend» und «Admin» dürfen Filme in der App anschauen. Admins vergeben Rollen über den Username.
 - **Abgrenzung zum Mindestumfang:** Rechtekonzept auf drei Ebenen: Oberfläche, Server und Datenbank.
 - **Umsetzung:** Nutzende dürfen in ihrem Profil nur Name und Bild ändern. Die Rolle setzt nur die Datenbankfunktion `set_user_role`. Sie prüft das Admin-Recht und verbietet, die eigene Rolle zu ändern.
-- **Nachweise:** _[OFFEN: Screenshots Admin-Seite und gesperrter «Anschauen»-Button]_. Code: [`schema.sql`](supabase/schema.sql) (`is_admin`, `set_user_role`), [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`admin/+page.server.js`](src/routes/admin/+page.server.js). Issue: [#6](https://github.com/nnikolajj/PrototypingProjekt/issues/6).
+- **Nachweise:** Screenshot [Admin-Seite](docs/screenshots/24-admin-rollen.jpg) (Rolle vergeben, darunter alle User mit ihrer Rolle, Namen unkenntlich gemacht). Code: [`schema.sql`](supabase/schema.sql) (`is_admin`, `set_user_role`), [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`admin/+page.server.js`](src/routes/admin/+page.server.js). Issue: [#6](https://github.com/nnikolajj/PrototypingProjekt/issues/6).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.5 «Heutige Auswahl» als tägliches Programm
@@ -250,16 +248,16 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
 #### 4.1.6 Streamen von Filmen
 - **Beschreibung & Nutzen:** Personen mit der Rolle «Friend» oder «Admin» schauen Filme direkt in der App. So liegen Entscheiden und Schauen am selben Ort.
-- **Abgrenzung zum Mindestumfang:** Eigene Filmliste mit über 5'000 Einträgen, Video-Player und ein Stream über den eigenen Server, geschützt durch das Rollenkonzept.
-- **Umsetzung:** Die Links zu den Filmen habe ich mit einem eigenen Script gesammelt (Scraping), das nicht im Repository liegt. Sie führen zum Video-Hoster VOE und sind in der Datenbank gespeichert. Die wurden aber nicht von mir dort hochgeladen. Die App öffnet nur den Link. Zugriff haben nur ich und Personen aus Familie und engem Freundeskreis, denen ich die Rolle «Friend» gebe. Gedacht ist das Streaming nur für den Privatgebrauch der in der Schweiz legal ist. Server und Datenbank prüfen die Rolle. Die englische Version läuft auf einer externen Seite. Ihre Adresse liegt in der Datenbank, und der Server gibt den Link erst nach der Rollenprüfung heraus. Externe Player brauchen einen persönlichen Schlüssel. Läuft ein Film legal gratis, sehen alle angemeldeten User stattdessen den Link zu den Anbietern.
-- **Nachweise:** Kein Screenshot, da die Funktion für Dozierende gesperrt ist; sie ist im Video zu sehen. Code: [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js) (`load`), [`session.js`](src/lib/server/session.js) (`canWatch`), [`film/[id]/+page.server.js`](src/routes/film/[id]/+page.server.js) (`englishLink`), [`voe.ts`](src/lib/server/voe.ts) (`extractVoe`), [`api/hls/+server.js`](src/routes/api/hls/+server.js) (`GET`), [`keys.js`](src/lib/server/keys.js) (`isValidKey`), [`VoePlayer.svelte`](src/lib/components/VoePlayer.svelte), [`schema.sql`](supabase/schema.sql) (Tabellen `Filme`, `stream_sources`).
+- **Abgrenzung zum Mindestumfang:** Eigene Filmliste mit über 5'000 Einträgen, Video-Player und Weitergabe des Streams durch die App, geschützt durch das Rollenkonzept.
+- **Umsetzung:** Die Links zu den Filmen habe ich mit einem eigenen Script gesammelt (Scraping), das nicht im Repository liegt. Sie führen zum Video-Hoster VOE und sind in der Datenbank gespeichert. Die Filme liegen bei VOE und wurden nicht von mir hochgeladen. Ich betreibe keinen eigenen Videoserver und speichere keine Filme. Beim Abspielen ruft die App den Stream bei VOE ab und reicht ihn direkt an den Player weiter. Zugriff haben nur ich und Personen aus Familie und engem Freundeskreis, denen ich die Rolle «Friend» gebe. Gedacht ist das Streaming nur für den Privatgebrauch, der nach meinem Verständnis in der Schweiz erlaubt ist. Server und Datenbank prüfen die Rolle. Die englische Version läuft auf einer externen Seite. Ihre Adresse liegt in der Datenbank, und der Server gibt den Link erst nach der Rollenprüfung heraus. Externe Player brauchen einen persönlichen Schlüssel. Läuft ein Film legal gratis, sehen alle angemeldeten User stattdessen den Link zu den Anbietern.
+- **Nachweise:** Kein Screenshot, da die Funktion für Dozierende gesperrt ist; sie ist im Video zu sehen. Code zum Zugriffsschutz: [`session.js`](src/lib/server/session.js) (`canWatch`), [`schema.sql`](supabase/schema.sql) (Tabellen `Filme`, `stream_sources`).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.7 Eigene Filmlisten: Gesehen, Merkliste, Bewertung und Top 10
 - **Beschreibung & Nutzen:** Filme als gesehen markieren, merken und mit 1–5 Sternen bewerten. Im Profil stehen beide Listen und eine selbst sortierte Top 10. So wird die App zum persönlichen Filmtagebuch.
 - **Abgrenzung zum Mindestumfang:** Dauerhaft gespeicherte Daten pro Person mit Zugriffs- und Prüfregeln in der Datenbank. Drag & Drop mit Maus und Touch ohne Bibliothek, mit Pfeilknöpfen als Alternative.
 - **Umsetzung:** Tabelle `user_movies` mit einem Eintrag pro User und Film. Bewerten und Top 10 gehen nur bei gesehenen Filmen, das prüft auch die Datenbank. `set_top10` speichert alle Ränge in einer Transaktion. Der Merk-Stern auf den Filmkarten reagiert sofort und speichert im Hintergrund.
-- **Nachweise:** _[OFFEN: Screenshots Film-Infoseite mit Sternen und Profil mit Top 10]_. Code: [`schema.sql`](supabase/schema.sql) (`user_movies`, `set_top10`), [`lists.js`](src/lib/server/lists.js) (`saveMovie`, `myLists`, `setTop10`), [`film/[id]/+page.server.js`](src/routes/film/[id]/+page.server.js) (`gesehen`, `merken`, `bewerten`), [`TopTen.svelte`](src/lib/components/TopTen.svelte) (`startDrag`, `drop`). PRs: [#35](https://github.com/nnikolajj/PrototypingProjekt/pull/35), [#39](https://github.com/nnikolajj/PrototypingProjekt/pull/39), [#50](https://github.com/nnikolajj/PrototypingProjekt/pull/50).
+- **Nachweise:** Screenshots [Profil mit Top 10](docs/screenshots/21-profil.jpg) und [Gesehen-Liste](docs/screenshots/23-gesehen.jpg) (mit eigenen Bewertungen, darüber die Merkliste). Code: [`schema.sql`](supabase/schema.sql) (`user_movies`, `set_top10`), [`lists.js`](src/lib/server/lists.js) (`saveMovie`, `myLists`, `setTop10`), [`film/[id]/+page.server.js`](src/routes/film/[id]/+page.server.js) (`gesehen`, `merken`, `bewerten`), [`TopTen.svelte`](src/lib/components/TopTen.svelte) (`startDrag`, `drop`). PRs: [#35](https://github.com/nnikolajj/PrototypingProjekt/pull/35), [#39](https://github.com/nnikolajj/PrototypingProjekt/pull/39), [#50](https://github.com/nnikolajj/PrototypingProjekt/pull/50).
 - **Bezug zur Evaluation:** Teilweise. Drag & Drop, der grössere Knopf und die gleiche Höhe der Pfeile gehen auf Aufgabe A7 zurück ([Kap. 3.5](#35-validate), [#44](https://github.com/nnikolajj/PrototypingProjekt/issues/44)).
 
 #### 4.1.8 Personen: eigene Seite, Drehbuch und Personensuche
@@ -280,7 +278,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Beschreibung & Nutzen:** Angemeldete User melden Probleme direkt in der App, über einen schwebenden Knopf oder im Profil. Admins lesen und löschen die Meldungen auf einer eigenen Seite.
 - **Abgrenzung zum Mindestumfang:** Vollständiger Ablauf vom Formular bis zur Verwaltung, mit Zugriffsregeln pro Rolle und Mengenbegrenzung.
 - **Umsetzung:** Das Formular schickt Titel, Beschreibung und aktuelle Seite an `/api/feedback`. Schreiben geht nur im eigenen Namen, lesen und löschen dürfen nur Admins. Ein Trigger erlaubt höchstens 10 Meldungen pro User in 24 Stunden.
-- **Nachweise:** _[OFFEN: Screenshots Formular und Admin-Seite]_. Code: [`schema.sql`](supabase/schema.sql) (`feedback`, `limit_feedback`), [`api/feedback/+server.js`](src/routes/api/feedback/+server.js), [`FeedbackForm.svelte`](src/lib/components/FeedbackForm.svelte), [`admin/meldungen/+page.svelte`](src/routes/admin/meldungen/+page.svelte). Issue/PR: [#21](https://github.com/nnikolajj/PrototypingProjekt/issues/21), [PR #53](https://github.com/nnikolajj/PrototypingProjekt/pull/53).
+- **Nachweise:** Screenshot [Meldungen](docs/screenshots/25-admin-meldungen.jpg) (Admin-Seite mit zwei Meldungen, eine geöffnet). Code: [`schema.sql`](supabase/schema.sql) (`feedback`, `limit_feedback`), [`api/feedback/+server.js`](src/routes/api/feedback/+server.js), [`FeedbackForm.svelte`](src/lib/components/FeedbackForm.svelte), [`admin/meldungen/+page.svelte`](src/routes/admin/meldungen/+page.svelte). Issue/PR: [#21](https://github.com/nnikolajj/PrototypingProjekt/issues/21), [PR #53](https://github.com/nnikolajj/PrototypingProjekt/pull/53).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.11 Genre-Filter und Nachladen beim Scrollen
