@@ -36,7 +36,12 @@
 			title: data.gratisLink ? '' : 'Dieser Film ist nicht gratis verfügbar'
 		},
 		{ value: 'de', label: 'DE' },
-		{ value: 'en', label: 'EN' }
+		{
+			value: 'en',
+			label: 'EN',
+			disabled: !data.enLink,
+			title: data.enLink ? '' : 'Keine englische Version verfügbar'
+		}
 	]);
 	let version = $state('de');
 
@@ -183,11 +188,10 @@
 			</a>
 			<p class="watch-note">Gratis bei Streaming-Anbietern (Übersicht von TMDB).</p>
 
-		{:else if canWatchAll && version === 'en'}
+		{:else if data.enLink && version === 'en'}
 				<a
 			class="btn btn-primary watch"
-			href="/film/{m.id}/anschauen/en"
-			data-sveltekit-preload-data="off"
+			href={data.enLink}
 			target="_blank"
 			rel="noreferrer"
 		>
