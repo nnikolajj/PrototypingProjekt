@@ -2,14 +2,28 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { movie } from '#lib/server/tmdb.js';
 import { movieStatus, saveMovie } from '#lib/server/lists.js';
 import { findFilmId } from '#lib/server/films.js';
-import { getCurrentProfile } from '#lib/server/session.js';
+import { getCurrentProfile, canWatch } from '#lib/server/session.js';
+
+/**
+ * Link zur englischen Version, nur für Friend und Admin. Die Policy der Tabelle prüft die Rolle nochmals.
+ * @param {App.Locals} locals @param {string} id
+ */
+async function englishLink(locals, id) {
+	const { data } = await locals.supabase
+		.from('stream_sources')
+		.select('url_template')
+		.eq('name', 'en')
+		.maybeSingle();
+	return data?.url_template.replace('{id}', id) ?? null;
+}
 
 export async function load({ params, locals }) {
 	if (!/^\d+$/.test(params.id)) error(404, 'Film nicht gefunden');
 	const user = await getCurrentProfile(locals);
-	const [m, status] = await Promise.all([
+	const [m, status, enLink] = await Promise.all([
 		movie(params.id),
-		user ? movieStatus(locals.supabase, user.id, Number(params.id)) : null
+		user ? movieStatus(locals.supabase, user.id, Number(params.id)) : null,
+		canWatch(user?.role) ? englishLink(locals, params.id) : null
 	]);
 	const gratisLink = m.providers?.free.length ? m.providers.link : null;
 
@@ -21,7 +35,7 @@ export async function load({ params, locals }) {
 			? { label: 'Film bearbeiten', href: `/admin/film/${filmId}?film=${m.id}` }
 			: { label: 'Film hinzufügen', href: `/admin/film?${new URLSearchParams({ film: String(m.id), titel: m.title })}` };
 	}
-	return { movie: m, gratisLink, status, adminLink };
+	return { movie: m, gratisLink, status, adminLink, enLink };
 }
 
 /** @param {{ params: { id: string }, locals: App.Locals }} event */

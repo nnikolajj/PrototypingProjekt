@@ -36,12 +36,17 @@
 			title: data.gratisLink ? '' : 'Dieser Film ist nicht gratis verfügbar'
 		},
 		{ value: 'de', label: 'DE' },
-		{ value: 'en', label: 'EN' }
+		{
+			value: 'en',
+			label: 'EN',
+			disabled: !data.enLink,
+			title: data.enLink ? '' : 'Keine englische Version verfügbar'
+		}
 	]);
 	let version = $state('de');
 
 	const watchHref = $derived.by(() => {
-		const ziel = `/film/${m.id}/anschauen${version === 'en' ? '?sprache=en' : ''}`;
+		const ziel = `/film/${m.id}/anschauen`;
 		return data.user ? ziel : `/login?weiter=${encodeURIComponent(ziel)}`;
 	});
 
@@ -183,10 +188,10 @@
 			</a>
 			<p class="watch-note">Gratis bei Streaming-Anbietern (Übersicht von TMDB).</p>
 
-		{:else if version === 'en'}
+		{:else if data.enLink && version === 'en'}
 				<a
 			class="btn btn-primary watch"
-			href={`https://bingeapi.st/embed/movie/${m.id}?color=3b82f6&theme=dark`}
+			href={data.enLink}
 			target="_blank"
 			rel="noreferrer"
 		>

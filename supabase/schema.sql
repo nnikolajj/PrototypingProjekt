@@ -311,6 +311,25 @@ alter table public.stream_keys enable row level security;
 revoke all on public.stream_keys from anon, authenticated;
 
 -- ─────────────────────────────────────────────────────────────
+-- Externe Stream-Quellen: Adresse mit {id} für die TMDB-Nummer. Nur Friend/Admin dürfen sie lesen.
+-- Eintragen im SQL Editor, nicht hier: Das Repository ist öffentlich.
+-- ─────────────────────────────────────────────────────────────
+create table if not exists public.stream_sources (
+	name text primary key,
+	url_template text not null check (url_template like 'https://%{id}%')
+);
+
+alter table public.stream_sources enable row level security;
+
+revoke all on public.stream_sources from anon, authenticated;
+grant select on public.stream_sources to authenticated;
+
+create policy "Friend/Admin lesen Stream-Quellen"
+	on public.stream_sources for select
+	to authenticated
+	using (exists (select 1 from public.profiles where id = (select auth.uid()) and role in ('friend', 'admin')));
+
+-- ─────────────────────────────────────────────────────────────
 -- Meldungen: Probleme, die User über das Formular in der App melden.
 -- Schreiben darf jeder angemeldete User im eigenen Namen, lesen und löschen nur Admins.
 -- ─────────────────────────────────────────────────────────────
