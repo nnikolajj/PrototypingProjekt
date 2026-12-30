@@ -327,6 +327,85 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 - **Nachweise:** Screenshot [Lint-Lauf](docs/screenshots/13-lint-action.png) (erster erfolgreicher Lauf im Pull Request). Code: [`eslint.config.js`](eslint.config.js), [`lint.yml`](.github/workflows/lint.yml). Issue/PR: [#45](https://github.com/nnikolajj/PrototypingProjekt/issues/45), [PR #46](https://github.com/nnikolajj/PrototypingProjekt/pull/46).
 - **Bezug zur Evaluation:** Nein.
 
+#### 4.2.4 Datenmodell als ER-Diagramm
+- **Beschreibung & Nutzen:** Das Diagramm zeigt alle Tabellen und ihre Beziehungen auf einen Blick. So sieht man schnell, welche Daten zu einer Person gehören.
+- **Abgrenzung zum Mindestumfang:** Zusätzliches Analyseartefakt aus der Datenmodellierung.
+- **Umsetzung:** Nachträglich mit KI aus dem fertigen Schema erstellt und mit der laufenden Datenbank abgeglichen. Wird ein Konto gelöscht, verschwinden auch Profil, Filmlisten und Meldungen. `Filme` und `stream_keys` haben keine Beziehung zu Personen. `movie_id` und `tmdb_id` sind Nummern von TMDB, keine Fremdschlüssel.
+- **Nachweise:** Kein Screenshot nötig, das Diagramm steht direkt hier. Code: [`schema.sql`](supabase/schema.sql).
+
+  ```mermaid
+  erDiagram
+      AUTH_USERS ||--|| PROFILES : "hat"
+      PROFILES ||--o{ USER_MOVIES : "führt Liste"
+      PROFILES ||--o{ FEEDBACK : "meldet"
+      AUTH_USERS {
+          uuid id PK
+      }
+      PROFILES {
+          uuid id PK, FK
+          text username UK
+          text name
+          text avatar_url
+          text role "user, friend, admin"
+          timestamptz created_at
+      }
+      USER_MOVIES {
+          uuid user_id PK, FK
+          int movie_id PK "TMDB"
+          text title
+          text poster
+          text year
+          timestamptz watched_at
+          boolean on_watchlist
+          smallint rating "1 bis 5"
+          smallint top_rank "1 bis 10"
+          timestamptz created_at
+      }
+      FEEDBACK {
+          bigint id PK
+          uuid user_id FK
+          text title
+          text body
+          text page
+          timestamptz created_at
+      }
+      FILME {
+          bigint id PK
+          text titel
+          text link
+          text detail
+          boolean gratis
+          text gratis_link
+          bigint tmdb_id "TMDB"
+      }
+      STREAM_KEYS {
+          uuid id PK
+          text key UK
+          text name
+          boolean active
+          timestamptz created_at
+      }
+  ```
+- **Bezug zur Evaluation:** Nein.
+
+#### 4.2.5 Rollen-Matrix
+- **Beschreibung & Nutzen:** Die Matrix zeigt, was jede Rolle darf und wo das geprüft wird. So lässt sich kontrollieren, ob Oberfläche, Server und Datenbank zusammenpassen.
+- **Abgrenzung zum Mindestumfang:** Zusätzliches Analyseartefakt aus dem Requirements Engineering, ergänzt die Umsetzung in [4.1.4](#414-rollen-user-friend-admin-mit-admin-seite).
+- **Umsetzung:** Nachträglich mit KI aus Code und Datenbankregeln erstellt.
+
+  | Funktion | Gast | User | Friend | Admin | Geprüft in |
+  |---|:-:|:-:|:-:|:-:|---|
+  | Stöbern, Suche, Film-Map, Film-Infos | ✓ | ✓ | ✓ | ✓ | – |
+  | Profil bearbeiten, eigene Listen, Top 10 | – | ✓ | ✓ | ✓ | Server und Datenbank |
+  | User suchen, Top 10 anderer ansehen | – | ✓ | ✓ | ✓ | Server und Datenbank |
+  | Problem melden | – | ✓ | ✓ | ✓ | Server und Datenbank |
+  | Filme anschauen | – | – | ✓ | ✓ | Server und Datenbank |
+  | Rollen vergeben (nicht die eigene) | – | – | – | ✓ | Server und Datenbank |
+  | Filmliste pflegen | – | – | – | ✓ | Server und Datenbank |
+  | Meldungen lesen und löschen | – | – | – | ✓ | Server und Datenbank |
+- **Nachweise:** Kein Screenshot nötig, die Matrix steht direkt hier. Code: [`session.js`](src/lib/server/session.js) (`requireAdmin`, `canWatch`), [`schema.sql`](supabase/schema.sql) (Policies, `set_user_role`).
+- **Bezug zur Evaluation:** Nein.
+
 ## 5. Projektorganisation [Optional]
 - **Repository & Struktur:** `src/routes/` (Seiten und API), `src/lib/` (Komponenten und Serverlogik), `supabase/` (Datenbankschema), `docs/` (Artefakte), `Agents.md` (Regeln für KI-Agenten).
 - **Issue-Management:** siehe [4.2.2](#422-issue-management-mit-branch-und-pull-request-pro-issue).
@@ -336,7 +415,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 
 ### 6.1 KI-Tools
 - **Eingesetzte Tools**: Claude Code (Anthropic, Claude-Opus-Modelle) als Coding-Agent, GitHub Copilot für Code-Reviews.
-- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation. Proto-Persona, User Journey Map und der Text zu Varianten und Begründung (Kap. 3.1–3.3) sind ebenfalls KI-Entwürfe, gestützt auf Ausgangslage, Skizzen und Mockup.
+- **Zweck & Umfang**: Claude Code schrieb den Grossteil des Codes nach meinen Vorgaben, dazu Datenbankschema, Fehlersuche, Tests im Browser, einen Teil der Screenshots, die Vorbereitung der Evaluation (Testaufgaben, Protokollblatt) und den Entwurf dieser Dokumentation. Proto-Persona, User Journey Map und der Text zu Varianten und Begründung (Kap. 3.1–3.3) sind ebenfalls KI-Entwürfe, gestützt auf Ausgangslage, Skizzen und Mockup. ER-Diagramm und Rollen-Matrix (Kap. 4.2.4 und 4.2.5) hat Claude Code aus Code und Datenbankschema erstellt.
 - **Eigene Leistung (Abgrenzung):** Idee, Funktionsumfang und Issues; Design-Vorgaben und Feedback zu jedem Zwischenstand; Einrichtung der Dienste; eigene kleinere Anpassungen am Code; Testen; Review und Merge aller Pull Requests. Schreiben eines Scripts zum Scrapen der Filmlinks; Skizzen von Hand; Mockup in Figma; Durchführung der Evaluation.
 
 ### 6.2 Vorgehen mit KI
