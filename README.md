@@ -251,8 +251,8 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 #### 4.1.6 Streamen von Filmen
 - **Beschreibung & Nutzen:** Personen mit der Rolle «Friend» oder «Admin» schauen Filme direkt in der App. So liegen Entscheiden und Schauen am selben Ort.
 - **Abgrenzung zum Mindestumfang:** Eigene Filmliste mit über 5'000 Einträgen, Video-Player und ein Stream über den eigenen Server, geschützt durch das Rollenkonzept.
-- **Umsetzung:** Die Links zu den Filmen habe ich mit einem eigenen Script gesammelt (Scraping), das nicht im Repository liegt. Sie führen zum Video-Hoster VOE und sind in der Datenbank gespeichert. Der Server holt den Stream und gibt ihn an den Player weiter. Zugriff haben nur ich und Personen aus Familie und engem Freundeskreis, denen ich die Rolle «Friend» gebe. Gedacht ist das Streaming nur für den Privatgebrauch. Server und Datenbank prüfen die Rolle. Externe Player brauchen einen persönlichen Schlüssel. Läuft ein Film legal gratis, sehen alle angemeldeten User stattdessen den Link zu den Anbietern.
-- **Nachweise:** Kein Screenshot, da die Funktion für Dozierende gesperrt ist; sie ist im Video zu sehen. Code: [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js) (`load`), [`session.js`](src/lib/server/session.js) (`canWatch`), [`voe.ts`](src/lib/server/voe.ts) (`extractVoe`), [`api/hls/+server.js`](src/routes/api/hls/+server.js) (`GET`), [`keys.js`](src/lib/server/keys.js) (`isValidKey`), [`VoePlayer.svelte`](src/lib/components/VoePlayer.svelte), [`schema.sql`](supabase/schema.sql) (Tabelle `Filme`).
+- **Umsetzung:** Die Links zu den Filmen habe ich mit einem eigenen Script gesammelt (Scraping), das nicht im Repository liegt. Sie führen zum Video-Hoster VOE und sind in der Datenbank gespeichert. Der Server holt den Stream und gibt ihn an den Player weiter. Zugriff haben nur ich und Personen aus Familie und engem Freundeskreis, denen ich die Rolle «Friend» gebe. Gedacht ist das Streaming nur für den Privatgebrauch. Server und Datenbank prüfen die Rolle. Die englische Version läuft auf einer externen Seite. Ihre Adresse liegt in der Datenbank, und der Server leitet erst nach der Rollenprüfung dorthin weiter. Externe Player brauchen einen persönlichen Schlüssel. Läuft ein Film legal gratis, sehen alle angemeldeten User stattdessen den Link zu den Anbietern.
+- **Nachweise:** Kein Screenshot, da die Funktion für Dozierende gesperrt ist; sie ist im Video zu sehen. Code: [`anschauen/+page.server.js`](src/routes/film/[id]/anschauen/+page.server.js) (`load`), [`session.js`](src/lib/server/session.js) (`canWatch`), [`anschauen/en/+server.js`](src/routes/film/[id]/anschauen/en/+server.js) (`GET`), [`voe.ts`](src/lib/server/voe.ts) (`extractVoe`), [`api/hls/+server.js`](src/routes/api/hls/+server.js) (`GET`), [`keys.js`](src/lib/server/keys.js) (`isValidKey`), [`VoePlayer.svelte`](src/lib/components/VoePlayer.svelte), [`schema.sql`](supabase/schema.sql) (Tabellen `Filme`, `stream_sources`).
 - **Bezug zur Evaluation:** Nein.
 
 #### 4.1.7 Eigene Filmlisten: Gesehen, Merkliste, Bewertung und Top 10
@@ -330,7 +330,7 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
 #### 4.2.4 Datenmodell als ER-Diagramm
 - **Beschreibung & Nutzen:** Das Diagramm zeigt alle Tabellen und ihre Beziehungen auf einen Blick. So sieht man schnell, welche Daten zu einer Person gehören.
 - **Abgrenzung zum Mindestumfang:** Zusätzliches Analyseartefakt aus der Datenmodellierung.
-- **Umsetzung:** Nachträglich mit KI aus dem fertigen Schema erstellt und mit der laufenden Datenbank abgeglichen. Wird ein Konto gelöscht, verschwinden auch Profil, Filmlisten und Meldungen. `Filme` und `stream_keys` haben keine Beziehung zu Personen. `movie_id` und `tmdb_id` sind Nummern von TMDB, keine Fremdschlüssel.
+- **Umsetzung:** Nachträglich mit KI aus dem fertigen Schema erstellt und mit der laufenden Datenbank abgeglichen. Wird ein Konto gelöscht, verschwinden auch Profil, Filmlisten und Meldungen. `Filme`, `stream_keys` und `stream_sources` haben keine Beziehung zu Personen. `movie_id` und `tmdb_id` sind Nummern von TMDB, keine Fremdschlüssel.
 - **Nachweise:** Kein Screenshot nötig, das Diagramm steht direkt hier. Code: [`schema.sql`](supabase/schema.sql).
 
   ```mermaid
@@ -377,6 +377,10 @@ Bragirium ist eine Web-App zum Entdecken von Filmen. Die Filmdaten stammen live 
           boolean gratis
           text gratis_link
           bigint tmdb_id "TMDB"
+      }
+      STREAM_SOURCES {
+          text name PK
+          text url_template
       }
       STREAM_KEYS {
           uuid id PK

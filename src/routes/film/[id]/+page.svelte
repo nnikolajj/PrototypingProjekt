@@ -41,7 +41,7 @@
 	let version = $state('de');
 
 	const watchHref = $derived.by(() => {
-		const ziel = `/film/${m.id}/anschauen${version === 'en' ? '?sprache=en' : ''}`;
+		const ziel = `/film/${m.id}/anschauen`;
 		return data.user ? ziel : `/login?weiter=${encodeURIComponent(ziel)}`;
 	});
 
@@ -183,10 +183,11 @@
 			</a>
 			<p class="watch-note">Gratis bei Streaming-Anbietern (Übersicht von TMDB).</p>
 
-		{:else if version === 'en'}
+		{:else if canWatchAll && version === 'en'}
 				<a
 			class="btn btn-primary watch"
-			href={`https://bingeapi.st/embed/movie/${m.id}?color=3b82f6&theme=dark`}
+			href="/film/{m.id}/anschauen/en"
+			data-sveltekit-preload-data="off"
 			target="_blank"
 			rel="noreferrer"
 		>
