@@ -10,7 +10,7 @@
 | Aktuelle App | https://bragirium.com |
 | Getestete Version | https://9edc2145.bragirium.com; Commit [`1b39334`](https://github.com/nnikolajj/PrototypingProjekt/commit/1b39334) |
 | Testzugänge | Konto selbst erstellen unter [Registrieren](https://bragirium.com/login) (Name, Username und Passwort, keine E-Mail nötig). Neue Konten haben die Rolle «User». Die Rollen «Friend» und «Admin» werden nicht vergeben, weil sie das Streaming freischalten, das nur für Familie und Freunde gedacht ist ([4.1.6](#416-streamen-von-filmen)). Ihre Funktionen sind im Video zu sehen. |
-| Figma / Referenz-Mockup | [Bragirium – Prototyping Übung 10 (Figma)](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
+| Figma / Referenz-Mockup | [Bragirium – Figma Mockup](https://www.figma.com/design/QMIvTqtJGRuWUspiOcMLIZ/Bragirium-%E2%80%93-Prototyping-%C3%9Cbung-10?node-id=0-1&p=f&t=0ZeS2D5PBkrTStSU-0) |
 | Weitere Artefakte [Optional] | [Issues](https://github.com/nnikolajj/PrototypingProjekt/issues?q=is%3Aissue) · [Pull Requests](https://github.com/nnikolajj/PrototypingProjekt/pulls?q=is%3Apr) |
 
 ## Inhaltsverzeichnis
