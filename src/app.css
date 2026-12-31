@@ -312,3 +312,9 @@ img {
 .credit {
 	font-size: 0.75rem;
 }
+
+/* Quellenhinweis am Ende einer Seite */
+.credit-end {
+	text-align: center;
+	margin-top: 2rem;
+}

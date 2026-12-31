@@ -5,6 +5,7 @@ import { markWatched } from '#lib/server/lists.js';
 import { findFilmId } from '#lib/server/films.js';
 import { extractVoe } from '#lib/server/voe.ts';
 
+/** @param {App.Locals['supabase']} supabase @param {number | null} id */
 async function findFilmLink(supabase, id) {
 
 	const { data, error } = await supabase
@@ -33,7 +34,7 @@ export async function load({ params, locals, url }) {
 		try {
 		stream = (await extractVoe(filmLink)).url;
 		} catch (e) {
-		console.error('VOE-Extraktion fehlgeschlagen:', e.message);
+		console.error('VOE-Extraktion fehlgeschlagen:', e instanceof Error ? e.message : e);
 		}
 	}
 

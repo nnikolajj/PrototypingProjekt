@@ -1,15 +1,16 @@
 <script>
 	/**
 	 * @type {{
-	 *   filter: { genre: number, sterne: number, reviews: number, sort: string },
+	 *   filter: { genre: number, sterne: number, reviews: number, gratis: boolean, sort: string },
 	 *   options: { sterne: number[], reviews: number[] },
 	 *   genres: { id: number, name: string }[],
 	 *   genreKey?: string,
 	 *   genreLabel?: string,
+	 *   gratisFilter?: boolean,
 	 *   total: number
 	 * }}
 	 */
-	let { filter: f, options, genres, genreKey = 'genre', genreLabel = 'Genre', total } = $props();
+	let { filter: f, options, genres, genreKey = 'genre', genreLabel = 'Genre', gratisFilter = false, total } = $props();
 
 	const sorts = [
 		{ value: 'beliebt', label: 'Beliebtheit' },
@@ -24,7 +25,7 @@
 	const submit = (e) => /** @type {HTMLSelectElement} */ (e.currentTarget).form?.requestSubmit();
 </script>
 
-<form class="filters glass" method="GET">
+<form class="filters glass" class:five={gratisFilter} method="GET">
 	<label class="field">
 		<span>{genreLabel}</span>
 		<select class="select" name={genreKey} value={f.genre || ''} onchange={submit}>
@@ -53,6 +54,16 @@
 		</select>
 	</label>
 
+	{#if gratisFilter}
+		<label class="field">
+			<span>Verfügbar</span>
+			<select class="select" name="gratis" value={f.gratis ? '1' : ''} onchange={submit}>
+				<option value="">Alle</option>
+				<option value="1">Gratis</option>
+			</select>
+		</label>
+	{/if}
+
 	<label class="field">
 		<span>Sortieren</span>
 		<select class="select" name="sort" value={f.sort} onchange={submit}>
@@ -80,6 +91,10 @@
 		margin-bottom: 1rem;
 	}
 
+	.filters.five {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+
 	.count {
 		font-size: 0.85rem;
 		margin: 0 0 1.5rem;
@@ -87,8 +102,13 @@
 
 	/* ===== Mobile ===== */
 	@media (max-width: 720px) {
-		.filters {
+		.filters,
+		.filters.five {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.filters.five .field:first-child {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

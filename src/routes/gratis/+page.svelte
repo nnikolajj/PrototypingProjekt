@@ -25,11 +25,4 @@
 	<p class="empty-state muted">Keine Gratis-Filme mit diesen Filtern gefunden.</p>
 {/if}
 
-<p class="credit muted">Verfügbarkeit von JustWatch via TMDB (Region Schweiz, gratis oder mit Werbung).</p>
-
-<style>
-	.credit {
-		text-align: center;
-		margin-top: 2rem;
-	}
-</style>
+<p class="credit credit-end muted">Verfügbarkeit von JustWatch via TMDB (Region Schweiz, gratis oder mit Werbung).</p>

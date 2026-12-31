@@ -24,6 +24,7 @@ export function readFilter(q, { genreKey, genres, reviews = 0 }) {
 		genre: pick(q, genreKey, genres.map((g) => g.id), 0),
 		sterne: pick(q, 'sterne', STERNE, 0),
 		reviews: pick(q, 'reviews', REVIEWS, reviews),
+		gratis: q.get('gratis') === '1',
 		sort: /** @type {keyof typeof SORTS} */ (Object.hasOwn(SORTS, sort) ? sort : 'beliebt'),
 		page: Math.min(500, Math.max(1, Math.trunc(Number(q.get('seite'))) || 1))
 	};
